@@ -30,49 +30,48 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  // Featured rows: Gran Premio IA, invirtiendo.site, Briefing Mundial, Chart Analyzer, Adivina Perro
+  // Featured rows: acta-bar, invirtiendo.site, Briefing Mundial, Chart Analyzer, Adivina Perro
   {
-    slug: "gran-premio-ia",
-    title: "Gran Premio IA",
+    slug: "acta-bar",
+    title: "acta-bar",
     subtitle: {
-      es: "Cinco IAs compiten en bolsa como en la Fórmula 1",
-      en: "Five AIs race the stock market, Formula 1 style"
+      es: "Actas de reunión en macOS, transcritas en local",
+      en: "Meeting minutes on macOS, transcribed locally"
     },
     description: {
-      es: "Una simulación real de bolsa narrada como una carrera de Fórmula 1: cinco modelos de IA de frontera (GPT, Gemini, Claude, Grok y Muse) eligen cada uno una cartera de 8 acciones con 100.000 € y las mismas reglas, y compiten contra el S&P 500 con precios reales de mercado. Cada sesión de Wall Street es una vuelta reproducida con datos intradía, y un pipeline desatendido guioniza, locuta, renderiza y sube a YouTube el vídeo de cada vuelta.",
-      en: "A real stock-market simulation told as a Formula 1 race: five frontier AI models (GPT, Gemini, Claude, Grok and Muse) each pick an 8-stock portfolio with €100,000 under the same rules and race the S&P 500 on real market prices. Every Wall Street session is a lap replayed from intraday data, and an unattended pipeline scripts, voices, renders and uploads each lap's video to YouTube."
+      es: "Una herramienta de macOS que graba las reuniones a las que te unes (Teams, Meet en el navegador, Zoom o solo el micrófono), las transcribe en local con Whisper y hace que Claude redacte un acta limpia: resumen, decisiones, tabla de acciones con responsable y fecha, y temas abiertos. Cada punto cita el segundo en que se dijo. Sin bot en la llamada y sin que el audio salga del Mac.",
+      en: "A macOS tool that records the meetings you join (Teams, Meet in the browser, Zoom or just your microphone), transcribes them locally with Whisper and has Claude draft clean minutes: summary, decisions, an action table with owners and dates, and open topics. Every point cites the second it was said. No bot in the call and no audio leaving your Mac."
     },
     features: [
-      { es: "5 IAs contra el S&P 500", en: "5 AIs vs the S&P 500" },
-      { es: "Cada Sesión, una Vuelta", en: "Every Session a Lap" },
-      { es: "Vídeos Automáticos en YouTube", en: "Automated YouTube Videos" },
-      { es: "Precios Reales de Mercado", en: "Real Market Prices" }
+      { es: "Transcripción 100% Local", en: "100% Local Transcription" },
+      { es: "Sin Bot en la Llamada", en: "No Bot in the Call" },
+      { es: "Cada Punto Cita su Segundo", en: "Every Point Cites its Second" },
+      { es: "App de Barra de Menús", en: "Menu Bar App" }
     ],
-    techStack: ["Next.js 16", "React 19", "TanStack Query", "Recharts", "Yahoo Finance", "Claude Code", "Remotion", "Vercel"],
-    status: 'live',
-    links: { demo: "https://www.granpremioia.online/" },
+    techStack: ["Swift", "SwiftUI", "Core Audio", "Python", "whisper.cpp", "ffmpeg", "Claude Code"],
+    links: { github: "https://github.com/AlvaroQ/acta-bar" },
     caseStudy: {
       longDescription: {
-        es: "Gran Premio IA convierte la bolsa en un campeonato: cinco modelos de IA de frontera reciben las mismas reglas y 100.000 € cada uno, eligen una cartera de 8 acciones y compiten con precios reales contra el S&P 500, que hace de safety car.\n\n## La Carrera\nLa parrilla queda congelada en la salida: pesos y precios de entrada no cambian y una validación lo comprueba en cada build. Cada mes es un Gran Premio con su propio circuito y cada sesión de la NYSE es una vuelta; la clasificación es la rentabilidad acumulada en euros frente al S&P 500.\n\n## Replay de Cada Sesión\nCada vuelta se reproduce a partir de velas intradía de 5 minutos: el safety car recorre la sesión de 09:30 a 16:00 (Nueva York) y cada coche va por delante o por detrás según su diferencia. Un adelantamiento solo cuenta si la diferencia se sostiene, para que el ruido no invente pasadas.\n\n## Crónica Diaria con IA\nCada día laborable, tras el cierre, un agente en la nube investiga la sesión con fuentes, redacta los eventos de carrera, pasa type-check, lint, tests y build, y lo despliega en producción.\n\n## Del Cierre a YouTube sin Teclado\nUn pipeline desatendido arranca en cuanto llega la crónica: exporta los datos de la vuelta, Claude escribe el guion y los metadatos, la voz se sintetiza y se valida con Whisper, Remotion renderiza en 16:9 y 9:16 con el mismo circuito que la web y el vídeo se sube a YouTube con miniatura y capítulos.",
-        en: "Gran Premio IA turns the stock market into a championship: five frontier AI models get the same rules and €100,000 each, pick an 8-stock portfolio and race on real prices against the S&P 500, which plays the safety car.\n\n## The Race\nThe grid is frozen at the start: weights and entry prices never change, and a validation checks it on every build. Each month is a Grand Prix on its own circuit and each NYSE session is a lap; the standings are the cumulative return in euros against the S&P 500.\n\n## Every Session Replayed\nEach lap is replayed from 5-minute intraday bars: the safety car drives the session from 09:30 to 16:00 (New York) and every car runs ahead or behind it by its gap. An overtake only counts when the gap holds, so noise never invents a pass.\n\n## Daily AI Race Report\nEvery weekday after the close, a cloud agent researches the session with sources, writes the race events, passes type-check, lint, tests and build, and ships it to production.\n\n## From the Close to YouTube, Hands-Free\nAn unattended pipeline starts as soon as the report lands: it exports the lap data, Claude writes the script and metadata, the voice is synthesised and checked with Whisper, Remotion renders 16:9 and 9:16 cuts on the same circuit as the website, and the video is uploaded to YouTube with thumbnail and chapters."
+        es: "acta-bar convierte cualquier reunión en un acta lista para compartir sin escribir una línea: grabas, cuelgas y sales con el borrador hecho.\n\n## Captura sin Bot\nUn process tap de Core Audio captura el audio de la app de la reunión, así que nadie ve un notetaker pidiendo entrar. El micrófono y la reunión se graban como dos pistas alineadas, de modo que la transcripción sabe qué dijiste tú y qué dijeron los demás.\n\n## Local Primero\nGrabación, transcripción y audio se quedan en el Mac: whisper.cpp transcribe en local y solo el texto de la transcripción va a Claude. Con el modo solo local, ni eso.\n\n## Actas Verificables\nCada `[hh:mm:ss]` del acta enlaza con su línea de la transcripción y con el audio, así que cualquier afirmación se comprueba en segundos antes de compartirla. Copiar para compartir quita la transcripción, las marcas de tiempo y las notas privadas, y conserva las tablas al pegar en el correo.\n\n## Historial en la Barra de Menús\nUna app de SwiftUI guarda cada reunión por meses, con una búsqueda sobre asuntos, actas y transcripciones, reproductor de audio y edición del Markdown con guardado automático. Es una capa fina: cada clic ejecuta la CLI `acta`.\n\n## Instalación en un Paso\nUn instalador comprueba macOS y las herramientas, instala lo que falta con Homebrew, compila los grabadores, descarga los modelos de Whisper y, si quieres, firma la app con un certificado local.",
+        en: "acta-bar turns any meeting into minutes ready to share without writing a line: record, hang up and walk out with the draft done.\n\n## Capture Without a Bot\nA Core Audio process tap captures the meeting app's audio, so nobody sees a notetaker asking to be admitted. Microphone and meeting are recorded as two aligned tracks, so the transcript knows what you said and what the others said.\n\n## Local First\nRecording, transcription and audio stay on the Mac: whisper.cpp transcribes locally and only the transcript text goes to Claude. In solo-local mode, not even that.\n\n## Minutes You Can Verify\nEvery `[hh:mm:ss]` in the minutes links to its transcript line and to the audio, so any claim can be checked in seconds before sharing. Copy for sharing strips the transcript, timestamps and private notes, and keeps tables intact when pasted into email.\n\n## History in the Menu Bar\nA SwiftUI app keeps every meeting by month, with one search across subjects, minutes and transcripts, an audio player and Markdown editing with autosave. It is a thin layer: every click runs the `acta` CLI.\n\n## One-Step Install\nAn installer checks macOS and the tools, installs what is missing with Homebrew, builds the recorders, downloads the Whisper models and, if you want, signs the app with a local certificate."
       },
       architecture: {
-        es: "Frontend: Next.js 16 App Router + React 19 + React Compiler\nDatos: Yahoo Finance en servidor + TanStack Query, caché coordinada servidor/CDN/cliente\nGráficos: Recharts + circuitos propios en SVG\nDominio: matemática de carrera pura y validada, sin base de datos\nCrónica: agente Claude en la nube cada día laborable tras el cierre\nVídeo: Claude + síntesis de voz + Whisper + Remotion, subida a YouTube\nDespliegue: Vercel\nTesting: Vitest (300+ tests)",
-        en: "Frontend: Next.js 16 App Router + React 19 + React Compiler\nData: Yahoo Finance on the server + TanStack Query, coordinated server/CDN/client caching\nCharts: Recharts + custom SVG circuits\nDomain: pure, validated race maths, no database\nRace report: Claude cloud agent every weekday after the close\nVideo: Claude + speech synthesis + Whisper + Remotion, uploaded to YouTube\nDeployment: Vercel\nTesting: Vitest (300+ tests)"
+        es: "CLI: Python (sin dependencias externas) que orquesta grabación, transcripción y acta\nCaptura: dos grabadores en Swift, micrófono y process tap de Core Audio (macOS 14.2+)\nTranscripción: whisper.cpp en local con glosario de términos\nActa: Claude Code sin herramientas, sin MCP y sin ajustes personales\nApp: SwiftUI en la barra de menús sobre la CLI, con salida JSON\nAudio: ffmpeg, mezcla mono AAC alineada con la transcripción\nInstalación: script único con Homebrew y firma local",
+        en: "CLI: Python (no external dependencies) orchestrating recording, transcription and minutes\nCapture: two Swift recorders, microphone and Core Audio process tap (macOS 14.2+)\nTranscription: local whisper.cpp with a terms glossary\nMinutes: Claude Code with no tools, no MCP and no personal settings\nApp: SwiftUI menu bar app over the CLI, using JSON output\nAudio: ffmpeg, mono AAC mix aligned with the transcript\nInstall: single script with Homebrew and local signing"
       },
       screenshots: [
-        "projects/gran-premio-ia.webp",
-        "projects/gran-premio-ia-telemetry-garage.webp"
+        "projects/acta-bar.webp",
+        "projects/acta-bar-menu-settings.webp"
       ],
       keyHighlights: [
-        { es: "Cinco modelos de IA de frontera compiten con carteras reales frente al S&P 500", en: "Five frontier AI models race real-priced portfolios against the S&P 500" },
-        { es: "Parrilla congelada y validada: mismas reglas, 100.000 € y 8 acciones por escudería", en: "Frozen, validated grid: same rules, €100,000 and 8 stocks per team" },
-        { es: "Cada sesión de la NYSE se reproduce como una vuelta con velas intradía de 5 minutos", en: "Every NYSE session replayed as a lap from 5-minute intraday bars" },
-        { es: "Adelantamientos con histéresis: el ruido del mercado no inventa pasadas", en: "Overtakes with hysteresis: market noise never invents a pass" },
-        { es: "Agente en la nube que redacta la crónica de cada sesión y la despliega tras pasar todos los checks", en: "Cloud agent that writes each session's report and ships it after every check passes" },
-        { es: "Pipeline desatendido: guion con Claude, voz sintetizada, render en Remotion y subida a YouTube", en: "Unattended pipeline: Claude script, synthesised voice, Remotion render and YouTube upload" },
-        { es: "Vídeos 16:9 y 9:16 con el mismo circuito que la web", en: "16:9 and 9:16 videos on the same circuit as the website" },
-        { es: "Matemática de carrera pura con caché coordinada entre servidor, CDN y cliente", en: "Pure race maths with caching coordinated across server, CDN and client" }
+        { es: "Captura el audio de la reunión con un process tap de Core Audio: sin bot en la llamada", en: "Captures meeting audio with a Core Audio process tap: no bot in the call" },
+        { es: "Micrófono y reunión en dos pistas alineadas: la transcripción distingue quién habla", en: "Microphone and meeting on two aligned tracks: the transcript knows who spoke" },
+        { es: "Transcripción local con whisper.cpp; el audio nunca sale del Mac", en: "Local transcription with whisper.cpp; audio never leaves the Mac" },
+        { es: "Claude redacta resumen, decisiones, acciones con responsable y temas abiertos", en: "Claude drafts summary, decisions, owned actions and open topics" },
+        { es: "Cada marca de tiempo enlaza con la transcripción y reproduce ese segundo", en: "Every timestamp links to the transcript and plays that second" },
+        { es: "Copiar para compartir sin transcripción ni notas privadas, con tablas que sobreviven al pegar", en: "Copy for sharing without transcript or private notes, with tables that survive a paste" },
+        { es: "Reuniones y actas en español o inglés, por separado", en: "Spoken and minutes language chosen separately, Spanish or English" },
+        { es: "Instalador en un paso, sin sudo y seguro de repetir", en: "One-step installer, no sudo and safe to re-run" }
       ],
     }
   },
