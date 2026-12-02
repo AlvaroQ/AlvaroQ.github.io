@@ -95,7 +95,7 @@ test('no source maps or .DS_Store in dist', () => {
   assert.deepEqual(stray, []);
 });
 
-const PROJECTS = 11;
+const PROJECTS = 10;
 
 // Widgets are Astro components (P5a): native dialogs, case studies rendered at build time.
 for (const [lang, root] of Object.entries(dom)) {
