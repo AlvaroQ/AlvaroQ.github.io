@@ -76,6 +76,8 @@ function setup(hero) {
   if (!heights.length) return null;
 
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  // Paused with the ink name: no sweep, pointer, touch or tilt; the light stays at rest.
+  let paused = inkPaused();
   const coarse = matchMedia('(pointer: coarse)').matches;
   const s = {
     U: {}, ready: false, raf: 0, frames: 0, reason: '', texW: 0,
@@ -243,6 +245,7 @@ function setup(hero) {
     s.hasTarget = false;
     s.light = [...from];
     const step = (now) => {
+      if (paused) { s.sweeping = false; staticFrame(); return; }
       const t = Math.min(1, (now - t0) / SWEEP_MS);
       const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       s.target = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e];
@@ -258,7 +261,7 @@ function setup(hero) {
   }
 
   function pointAt(cx, cy) {
-    if (RM.matches || s.sweeping || !s.ready) return;
+    if (RM.matches || paused || s.sweeping || !s.ready) return;
     const hr = hero.getBoundingClientRect();
     s.hasTarget = true;
     s.target = [cx - hr.left, cy - hr.top];
@@ -274,12 +277,12 @@ function setup(hero) {
     program(await loadImage(texture.url));
     s.ready = true;
     hero.classList.add('wm-ready');
-    if (RM.matches) staticFrame();
+    if (RM.matches || paused) staticFrame();
     else {
       s.light = restPos();
       rest();
       const r = hero.getBoundingClientRect();
-      if (r.bottom > 0 && !inkPaused()) sweep();
+      if (r.bottom > 0) sweep();
     }
   }
 
@@ -298,7 +301,7 @@ function setup(hero) {
   }, { passive: true });
   // Tilt where no permission prompt is needed (Android and others): the light follows the device angle.
   window.addEventListener('deviceorientation', (e) => {
-    if (e.gamma == null || e.beta == null || s.hasTarget || s.sweeping || RM.matches || !s.ready) return;
+    if (e.gamma == null || e.beta == null || s.hasTarget || s.sweeping || RM.matches || paused || !s.ready) return;
     const gx = Math.max(-30, Math.min(30, e.gamma)) / 30;
     const by = Math.max(-30, Math.min(30, e.beta - 45)) / 30;
     s.target = [s.rect.left + s.rect.w * (0.5 + gx * 0.8), s.rect.top + s.rect.h * (0.5 + by * 0.8)];
@@ -317,6 +320,14 @@ function setup(hero) {
     }, 100);
   }).observe(hero);
   document.addEventListener('themechange', () => { readTheme(); request(); });
+  // "Pausar tinta" (ink-signature.js) also fixes the watermark at its resting light.
+  document.addEventListener('inkpause', (e) => {
+    paused = e.detail.paused;
+    s.hasTarget = false;
+    if (!s.ready) return;
+    if (paused || RM.matches) staticFrame();
+    else rest();
+  });
   RM.addEventListener('change', () => {
     if (!s.ready) return;
     if (RM.matches) staticFrame();
