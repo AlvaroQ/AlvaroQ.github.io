@@ -59,7 +59,7 @@ src/
 │   ├── seo.ts              # JSON-LD localizado (Person, WebSite, ProfilePage)
 │   ├── sections.ts         # Orden y claves de navegacion/titulo
 │   ├── projects.ts         # Project { slug, status?, links, caseStudy }
-│   ├── career.ts · skills.ts · stack.ts · contact.ts
+│   ├── career.ts · skills.ts · contact.ts
 ├── i18n/
 │   ├── index.ts            # LANGS, Lang, Strings, Localized, t(lang) — unico punto de import
 │   ├── es.ts · en.ts       # en.ts tipado con Strings: paridad de claves por TS

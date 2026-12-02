@@ -36,8 +36,6 @@ export const en: Strings = {
   builtWithTech: "Built with",
   techName: "Astro + Tailwind CSS",
 
-  stackLabel: "Core stack",
-
   // Evolution
   careerTimeline: "Career",
   present: "present",

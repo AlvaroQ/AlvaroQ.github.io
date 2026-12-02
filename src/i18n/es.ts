@@ -35,8 +35,6 @@ export const es = {
   builtWithTech: "Sitio construido con",
   techName: "Astro + Tailwind CSS",
 
-  stackLabel: "Stack principal",
-
   // Evolution
   careerTimeline: "Trayectoria",
   present: "hoy",
