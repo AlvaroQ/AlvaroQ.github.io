@@ -255,9 +255,9 @@ for (const [lang, root] of Object.entries(dom)) {
     for (const link of root.querySelectorAll('#main-nav a')) assert.doesNotMatch(link.textContent.trim(), /^\d/);
   });
 
-  test(`${lang}: Gran Premio IA opens the list and invirtiendo.site replaces Cartera Investing`, () => {
+  test(`${lang}: acta-bar opens the list and invirtiendo.site replaces Cartera Investing`, () => {
     const titles = root.querySelectorAll('article.card h3 button').map((b) => b.textContent.trim());
-    assert.deepEqual(titles.slice(0, 6), ['Gran Premio IA', 'invirtiendo.site', 'Briefing Mundial', 'Chart Analyzer', 'Adivina Perro', 'RAG Chatbot']);
+    assert.deepEqual(titles.slice(0, 6), ['acta-bar', 'invirtiendo.site', 'Briefing Mundial', 'Chart Analyzer', 'Adivina Perro', 'RAG Chatbot']);
     assert.ok(titles.includes('invirtiendo.site'));
     assert.ok(!html[lang].includes('Cartera Investing'), 'old project name still on the page');
     const first = root.querySelector('article.card .label-ui span').textContent.replace(/\s+/g, ' ').trim();
@@ -416,11 +416,14 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.deepEqual(shots, ['chart-analyzer-and-stock-news', 'chart-analyzer-claude-analysis']);
   });
 
-  test(`${lang}: Gran Premio IA case adds the telemetry and garage screenshot after the cover`, () => {
+  test(`${lang}: acta-bar case links to its GitHub repository`, () => {
+    const links = root.querySelectorAll('template[data-case="acta-bar"] a').map((a) => a.getAttribute('href'));
+    assert.ok(links.includes('https://github.com/AlvaroQ/acta-bar'));
+    assert.ok(!html[lang].includes('Gran Premio IA'), 'replaced project still on the page');
     const shots = root
-      .querySelectorAll('template[data-case="gran-premio-ia"] .case-shot img')
+      .querySelectorAll('template[data-case="acta-bar"] .case-shot img')
       .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
-    assert.deepEqual(shots, ['gran-premio-ia', 'gran-premio-ia-telemetry-garage']);
+    assert.deepEqual(shots, ['acta-bar', 'acta-bar-menu-settings']);
   });
 
   test(`${lang}: Lotto Scan case opens with the side-by-side phones cover`, () => {

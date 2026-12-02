@@ -82,8 +82,8 @@ export const career: CareerNode[] = [
     period: { from: 2024 },
     role: { es: "Agentes de IA de la idea al producto", en: "AI agents from idea to product" },
     description: {
-      es: "Apps publicadas con LLMs y agentes: una competición bursátil entre cinco IAs, análisis de mercado y visión on-device.",
-      en: "Shipped apps with LLMs and agents: a stock-market race between five AIs, market analysis and on-device vision."
+      es: "Apps publicadas con LLMs y agentes: actas de reunión con IA en local, análisis de mercado y visión on-device.",
+      en: "Shipped apps with LLMs and agents: local AI meeting minutes, market analysis and on-device vision."
     },
     skills: ["Claude", "LangChain", "MCP", "RAG"],
     icon: "AI",
