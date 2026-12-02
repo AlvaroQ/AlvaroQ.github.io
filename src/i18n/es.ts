@@ -17,8 +17,8 @@ export const es = {
   platforms: "agentes IA · Kotlin · KMP · Swift · CI/CD",
   heroCtaEmail: "Escríbeme",
   emailSubject: "Contacto desde alvaroq.github.io",
-  inkPause: "Pausar tinta",
-  inkResume: "Reanudar tinta",
+  inkPause: "Pausar",
+  inkResume: "Reanudar",
 
   // Presentation
   hiImAlvaro: "Hola, soy Álvaro",

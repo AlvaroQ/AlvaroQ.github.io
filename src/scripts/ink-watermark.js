@@ -8,6 +8,8 @@
 import { token } from './ink-color.js';
 
 const SWEEP_MS = 2000;
+/** Paused ink: the frozen watermark has no moving light to reveal it, so its resting relief is stronger. */
+const PAUSED_REST_BOOST = 2.6;
 const INK_KEY = 'portfolio_ink';
 
 const VERTEX_SHADER = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -200,7 +202,7 @@ function setup(hero) {
     gl.uniform2f(U.uLight, lc[0], lc[1]);
     gl.uniform1f(U.uLightZ, 70 * s.dpr);
     gl.uniform1f(U.uRadius, Math.max(canvas.width, canvas.height) * 0.42);
-    gl.uniform1f(U.uRest, s.lg ? 0.1 : 0.08);
+    gl.uniform1f(U.uRest, (s.lg ? 0.1 : 0.08) * (paused ? PAUSED_REST_BOOST : 1));
     gl.uniform1f(U.uSpot, s.spot);
     gl.uniform1f(U.uBump, 9);
     // Below lg the watermark sits behind the text column: fade it sooner towards the text.
@@ -320,7 +322,7 @@ function setup(hero) {
     }, 100);
   }).observe(hero);
   document.addEventListener('themechange', () => { readTheme(); request(); });
-  // "Pausar tinta" (ink-signature.js) also fixes the watermark at its resting light.
+  // The ink pause button (ink-signature.js) also fixes the watermark at its resting light.
   document.addEventListener('inkpause', (e) => {
     paused = e.detail.paused;
     s.hasTarget = false;

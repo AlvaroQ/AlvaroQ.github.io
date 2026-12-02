@@ -18,8 +18,8 @@ export const en: Strings = {
   platforms: "AI agents · Kotlin · KMP · Swift · CI/CD",
   heroCtaEmail: "Email me",
   emailSubject: "Contact from alvaroq.github.io",
-  inkPause: "Pause ink",
-  inkResume: "Resume ink",
+  inkPause: "Pause",
+  inkResume: "Resume",
 
   // Presentation
   hiImAlvaro: "Hi, I'm Álvaro",
