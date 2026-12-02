@@ -1,4 +1,4 @@
-// Water-drop ripple over the Projects section: faint ink rings across the full width, never over
+// Water-drop ripple over the Projects section (and inside the About portrait, see PORTRAIT_LOOK): faint ink rings across the full width, never over
 // the project images, which are walls in the simulation: the waves bend around them. One WebGL context and one canvas for the whole section; the heightfield
 // covers the section, the canvas only the visible window of it (moved on scroll with CSSOM).
 // Imported by URL from ProjectRipple.astro on the first hover, so it cannot have static imports:
@@ -56,6 +56,18 @@ export function wallMask(w, h, boxes, section, cell) {
   }
   return mask;
 }
+/**
+ * Where a scope's water runs; the rings look the same everywhere. obstacles: selector of the walls
+ * (null: open water). edge: ring fade in CSS px at the top/bottom and left/right edges (0: none).
+ * sponge: border in simulation cells that absorbs the waves instead of reflecting them (0: none),
+ * so a small scope does not fill with rings bouncing between its sides.
+ * @typedef {{ obstacles: string | null, edge: number[], sponge: number }} Look
+ */
+/** @type {Look} */
+export const PROJECTS_LOOK = { obstacles: '.media', edge: [80, 0], sponge: 0 };
+/** The About portrait (frame and photo): open water, soft fade and absorbing border all round. @type {Look} */
+export const PORTRAIT_LOOK = { obstacles: null, edge: [20, 20], sponge: 12 };
+
 /** Device-pixel cap for the canvas: the rings are soft, 1.5× is indistinguishable from 2×. */
 const MAX_DPR = 1.5;
 
@@ -67,9 +79,10 @@ const DISABLED = ['(pointer: coarse)', '(prefers-reduced-motion: reduce)', '(for
 /**
  * @param {HTMLElement} scope positioned element around the section
  * @param {{ shader: typeof import('./ripple-shader.js'), color: typeof import('./ink-color.js') }} deps
+ * @param {Look} [look]
  * @returns {{ start(e?: PointerEvent): void } | null} null when the effect cannot run
  */
-export function init(scope, { shader, color }) {
+export function init(scope, { shader, color }, look = PROJECTS_LOOK) {
   if (DISABLED.some((q) => matchMedia(q).matches)) return null;
 
   const canvas = document.createElement('canvas');
@@ -101,9 +114,9 @@ export function init(scope, { shader, color }) {
   };
   let wave, drop, rend;
   try {
-    wave = program(shader.WAVE_SHADER, ['uP', 'uC', 'uM', 'uT', 'uD', 'uK']);
+    wave = program(shader.WAVE_SHADER, ['uP', 'uC', 'uM', 'uT', 'uD', 'uK', 'uSponge']);
     drop = program(shader.DROP_SHADER, ['uS', 'uM', 'uSize', 'uDrop']);
-    rend = program(shader.RENDER_SHADER, ['uH', 'uT', 'uSection', 'uWin', 'uHoles', 'uHoleCount', 'uInk', 'uShade', 'uRing', 'uAlpha']);
+    rend = program(shader.RENDER_SHADER, ['uH', 'uT', 'uSection', 'uWin', 'uHoles', 'uHoleCount', 'uInk', 'uShade', 'uRing', 'uAlpha', 'uEdge']);
   } catch {
     return null;
   }
@@ -176,7 +189,7 @@ export function init(scope, { shader, color }) {
     const r = scope.getBoundingClientRect();
     size = { w: r.width, h: r.height };
     resizeTargets(Math.max(2, Math.round(size.w / TUNE.sim)), Math.max(2, Math.round(size.h / TUNE.sim)));
-    holes = [...scope.querySelectorAll('.media')].map((m) => {
+    holes = (look.obstacles ? [...scope.querySelectorAll(look.obstacles)] : []).map((m) => {
       // RAG's contained screenshot leaves open water around it, not a rectangular plate.
       const obstacle = m.hasAttribute('data-ripple-image-only') ? (m.querySelector('img') ?? m) : m;
       const b = obstacle.getBoundingClientRect();
@@ -230,6 +243,7 @@ export function init(scope, { shader, color }) {
     gl.uniform2f(wave.u.uT, 1 / simW, 1 / simH);
     gl.uniform1f(wave.u.uD, TUNE.damp);
     gl.uniform1f(wave.u.uK, TUNE.wave);
+    gl.uniform1f(wave.u.uSponge, look.sponge);
     bindWalls(wave.u.uM);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbs[order[2]]);
     quad();
@@ -259,6 +273,7 @@ export function init(scope, { shader, color }) {
     gl.uniform1f(u.uShade, light ? TUNE.shade * 0.7 : TUNE.shade);
     gl.uniform1f(u.uRing, light ? RING.light : RING.dark);
     gl.uniform1f(u.uAlpha, TUNE.alpha);
+    gl.uniform2f(u.uEdge, look.edge[0], look.edge[1]);
     quad();
   }
 

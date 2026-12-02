@@ -381,6 +381,47 @@ test('the ripple never copies the project images', () => {
   assert.doesNotMatch(src, /texImage2D\([^)]*\b(img|image)\b/i);
 });
 
+// Portrait water (feat/content-refresh): the portrait carries its own lazy ripple scope.
+const WATER_ATTRS = ['data-water-module', 'data-water-shader', 'data-water-color'];
+for (const [lang, root] of Object.entries(dom)) {
+  test(`${lang}: the portrait image sits in a water scope that names the ripple modules lazily`, () => {
+    const scopes = root.querySelectorAll('[data-water-module]');
+    assert.equal(scopes.length, 1);
+    assert.ok(scopes[0].closest('#about figure.portrait'), 'water scope outside the portrait');
+    assert.ok(scopes[0].querySelector('img'), 'water scope without the portrait image');
+    const ripple = root.querySelector('[data-ripple-module]');
+    const requested = root.querySelectorAll('script[src]').map((s) => s.getAttribute('src'));
+    WATER_ATTRS.forEach((attr, i) => {
+      const url = scopes[0].getAttribute(attr);
+      assert.equal(url, ripple.getAttribute(RIPPLE_ATTRS[i]), `${attr} is not the Projects ripple file`);
+      assert.ok(!requested.includes(url), `${url} is loaded eagerly`);
+    });
+  });
+}
+
+// "para tema oscuro ¿podrías poner en el color del fondo en vez del blanco que incorpora la imagen?":
+// the dark theme shows a cut-out portrait (transparent backdrop) on the frame's paper; the light
+// theme keeps the original photo.
+/** True when a WebP file carries an alpha channel (VP8X header with the alpha flag). */
+const webpHasAlpha = (buf) => buf.toString('ascii', 12, 16) === 'VP8X' && (buf[20] & 0x10) !== 0;
+for (const [lang, root] of Object.entries(dom)) {
+  test(`${lang}: the portrait has the photo for the light theme and a transparent cut-out for the dark one`, () => {
+    const photo = root.querySelector('#about figure.portrait img.portrait-photo');
+    const cutout = root.querySelector('#about figure.portrait img.portrait-cutout');
+    assert.ok(photo && cutout, 'missing portrait variant');
+    assert.notEqual(photo.getAttribute('src'), cutout.getAttribute('src'));
+    for (const img of [photo, cutout]) {
+      assert.equal(img.getAttribute('loading'), 'lazy');
+      assert.ok(img.getAttribute('alt'), 'portrait without alt');
+    }
+    assert.equal(cutout.getAttribute('sizes'), photo.getAttribute('sizes'));
+    for (const entry of cutout.getAttribute('srcset').split(',')) {
+      const url = entry.trim().split(' ')[0];
+      assert.ok(webpHasAlpha(readFileSync(dist + url.slice(1))), `${url} has no alpha`);
+    }
+  });
+}
+
 // Career stats (figure + unit, then the label).
 const STATS = {
   es: ['+15 años en Tech', '+8 años en B-FY', '4 entornos ANDROID · iOS · WEB · DESKTOP'],

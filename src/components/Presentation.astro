@@ -1,6 +1,10 @@
 ---
 import type { Strings } from '../i18n';
 import { responsive } from '../lib/images';
+// Same files as the Projects ripple (Vite emits them once); imported by URL on the first hover.
+import rippleModule from '../scripts/project-ripple.js?url';
+import rippleShader from '../scripts/ripple-shader.js?url';
+import rippleColor from '../scripts/ink-color.js?url';
 import Section from './Section.astro';
 
 interface Props {
@@ -11,7 +15,14 @@ const { strings } = Astro.props;
 // Painted portrait width = frame width - 26 px (12 px padding + 1 px border per side). From lg the
 // frame floats at clamp(320px, 34vw, 440px); below lg it caps at 320 px and shrinks with the
 // viewport (24 px side gutters).
-const portrait = await responsive('profile/portrait.jpg', [300, 450, 600, 900, 1200]);
+const portraitWidths = [300, 450, 600, 900, 1200];
+// Light theme: the photo as shot. Dark theme: the same photo cut out (transparent backdrop, made
+// with macOS Vision subject lifting), so the frame's paper shows instead of the studio white.
+// The hidden one is display:none and lazy, so the browser only downloads it if the theme changes.
+const portraits = [
+  { image: await responsive('profile/portrait.jpg', portraitWidths), variant: 'portrait-photo' },
+  { image: await responsive('profile/portrait-cutout.webp', portraitWidths), variant: 'portrait-cutout' },
+];
 // 5 % over the painted width: at 390@3× the exact slot landed at ×1.02 of the chosen file.
 const portraitSizes = '(min-width: 1024px) min(435px, calc((34vw - 26px) * 1.05)), min(309px, calc((100vw - 74px) * 1.05))';
 const bio = [strings.bioP1, strings.bioP2, strings.bioP3];
@@ -23,18 +34,21 @@ const bio = [strings.bioP1, strings.bioP2, strings.bioP3];
          bio flows across the full width below it -->
     <div class="about-flow">
       <!-- Portrait: 4:5 crop on small screens (shorter), 3:4 from lg -->
-      <figure class="portrait animate-on-scroll">
-        <img
-          src={portrait.src}
-          srcset={portrait.srcset}
-          sizes={portraitSizes}
-          alt={strings.portraitAlt}
-          class="block aspect-[4/5] w-full object-cover object-top lg:aspect-[3/4]"
-          loading="lazy"
-          decoding="async"
-          width={portrait.width}
-          height={portrait.height}
-        />
+      <!-- Water scope: the Projects ripple over the whole frame, photo included -->
+      <figure class="portrait animate-on-scroll" data-water-module={rippleModule} data-water-shader={rippleShader} data-water-color={rippleColor}>
+        {portraits.map(({ image, variant }) => (
+          <img
+            src={image.src}
+            srcset={image.srcset}
+            sizes={portraitSizes}
+            alt={strings.portraitAlt}
+            class={`${variant} aspect-[4/5] w-full object-cover object-top lg:aspect-[3/4]`}
+            loading="lazy"
+            decoding="async"
+            width={image.width}
+            height={image.height}
+          />
+        ))}
       </figure>
 
       <div class="bio animate-on-scroll stagger-1 space-y-5">
@@ -48,12 +62,51 @@ const bio = [strings.bioP1, strings.bioP2, strings.bioP3];
     display: flow-root;
   }
 
+  /* Own stacking context so the ripple canvas paints over the frame and the photo, nothing else */
   .portrait {
+    position: relative;
+    isolation: isolate;
     padding: 12px;
     border: 1px solid var(--line);
     background: var(--paper-2);
     max-width: 320px;
     margin-bottom: 2.5rem;
+  }
+
+  /* One portrait per theme (the dark default shows the cut-out) */
+  .portrait-photo {
+    display: none;
+  }
+
+  /* The cut-out has no studio backdrop: the page paper behind it sets the photo apart from the
+     lighter frame band (--paper-2) around it */
+  .portrait-cutout {
+    display: block;
+    background: var(--paper);
+  }
+
+  :global(html.light) .portrait-photo {
+    display: block;
+  }
+
+  :global(html.light) .portrait-cutout {
+    display: none;
+  }
+
+  /* Created by src/scripts/project-ripple.js; above the photo, it ignores the pointer */
+  .portrait :global(.ripple-canvas) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-ink);
+  }
+
+  .portrait :global(.ripple-canvas.is-on) {
+    opacity: 1;
   }
 
   /* From lg the portrait floats right at the width it had as a grid column; the bio wraps it */
@@ -80,3 +133,28 @@ const bio = [strings.bioP1, strings.bioP2, strings.bioP3];
     color: var(--ink);
   }
 </style>
+
+<script>
+  // Lazy like the Projects ripple: nothing is fetched until the mouse first enters the photo.
+  const water = document.querySelector<HTMLElement>('[data-water-module]');
+  const off = ['(pointer: coarse)', '(prefers-reduced-motion: reduce)', '(forced-colors: active)'].some((q) => matchMedia(q).matches);
+
+  if (water && !off) {
+    const { waterModule, waterShader, waterColor } = water.dataset;
+
+    const first = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      water.removeEventListener('pointerenter', first);
+      Promise.all([waterModule, waterShader, waterColor].map((url) => import(/* @vite-ignore */ url as string)))
+        .then(([mod, shader, color]) => {
+          const ripple = mod as typeof import('../scripts/project-ripple.js');
+          return ripple.init(water, { shader, color }, ripple.PORTRAIT_LOOK);
+        })
+        .catch(() => null)
+        .then((fx) => {
+          if (fx && water.matches(':hover')) fx.start();
+        });
+    };
+    water.addEventListener('pointerenter', first);
+  }
+</script>
