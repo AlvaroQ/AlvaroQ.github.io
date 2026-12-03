@@ -18,6 +18,11 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(strings.ema
     <p class="eyebrow label-index hero-enter">{strings.heroEyebrow}</p>
     <InkName name={strings.name} />
     <p class="headline hero-enter step-2">{strings.heroHeadline} <em>{strings.heroHeadlineEm}</em></p>
+    <ul class="availability label-ui hero-enter step-2" aria-label={strings.availabilityLabel}>
+      <li><span class="status-dot" aria-hidden="true"></span>{strings.availableRoleShort}</li>
+      <li>{strings.availableWhereShort}</li>
+      <li>{strings.availableTrack}</li>
+    </ul>
     <div class="platforms-row hero-enter step-2">
       <p class="platforms">{strings.platforms}</p>
       <button
@@ -110,6 +115,45 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(strings.ema
     font-style: italic;
     white-space: nowrap;
     color: var(--accent);
+  }
+
+  /* Availability chips: the recruiter's first questions answered above the fold.
+     Only the status dot carries the second ink; the chips stay quiet. */
+  .availability {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .availability li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .availability li:first-child {
+    color: var(--ink);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-2);
+  }
+
+  @media (forced-colors: active) {
+    .status-dot {
+      background: CanvasText;
+    }
   }
 
   .platforms {

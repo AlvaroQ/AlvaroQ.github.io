@@ -39,6 +39,11 @@ const { caseStudy, links } = project;
 const keys = caseStudy.screenshots;
 // Alpha derivatives belong to the card only; case-study screenshot order stays intact.
 const cardCovers: Record<string, string> = {
+  'acta-minutes': 'projects/acta-minutes-promo.webp',
+  'invirtiendo-site': 'projects/invirtiendo-site-promo.webp',
+  'briefing-mundial': 'projects/briefing-mundial-promo.webp',
+  'chart-analyzer': 'projects/chart-analyzer-promo.webp',
+  'adivina-perro': 'projects/adivina-perro-promo.webp',
   'lotto-scan': 'projects/lotto-scan-card.webp',
   'web-scraper-pro': 'projects/scrapper-pro-card.webp',
 };
@@ -83,7 +88,7 @@ const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'yo
     <h3 class="title font-display font-semibold leading-[1.05] tracking-[-0.01em] text-(--ink)">
       <button type="button" class="case-link" data-open-case={project.slug}>{project.title}</button>
     </h3>
-    <p class="font-display text-[17px] italic text-(--accent)">{project.subtitle[lang]}</p>
+    <p class="font-display text-[17px] italic text-(--ink)">{project.subtitle[lang]}</p>
     <p class:list={['max-w-[48ch] text-[15px] leading-relaxed text-(--ink-muted)', variant === 'compact' && 'line-clamp-3']}>{project.description[lang]}</p>
     {variant === 'feature' && (
       <ul class="feats flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-(--ink)">

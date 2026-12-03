@@ -18,8 +18,8 @@ export const en: Strings = {
   platforms: "AI agents · Kotlin · KMP · Swift · CI/CD",
   heroCtaEmail: "Email me",
   emailSubject: "Contact from alvaroq.github.io",
-  inkPause: "Pause ink",
-  inkResume: "Resume ink",
+  inkPause: "Pause",
+  inkResume: "Resume",
 
   // Presentation
   hiImAlvaro: "Hi, I'm Álvaro",
@@ -35,8 +35,6 @@ export const en: Strings = {
   platformsLabel: "ANDROID · iOS · WEB · DESKTOP",
   builtWithTech: "Built with",
   techName: "Astro + Tailwind CSS",
-
-  stackLabel: "Core stack",
 
   // Evolution
   careerTimeline: "Career",
@@ -64,6 +62,7 @@ export const en: Strings = {
   caseScreenshots: "Screenshots",
   caseClose: "Close",
   caseOpenDemo: "Open demo",
+  caseCourse: "AI Expert course · DevExpert",
   screenshotAlt: "Screenshot {n} of {title}",
   lightboxLabel: "Enlarged screenshot",
   lightboxPrev: "Previous image",
@@ -103,8 +102,14 @@ export const en: Strings = {
   emailLabel: "Email: ",
   locationLabel: "Location: ",
   catLinks: "$ cat links.txt",
-  availableFor: "Open to Senior/Staff roles • Remote or hybrid in Madrid • AI Engineer / Mobile • English & Spanish",
-
+  // Availability: full segments for the contact line, short ones for the hero chips
+  availabilityLabel: "Availability",
+  availableRole: "Open to Senior/Staff roles",
+  availableRoleShort: "Open to Senior/Staff",
+  availableWhere: "Remote or hybrid in Madrid",
+  availableWhereShort: "Madrid · remote or hybrid",
+  availableTrack: "AI Engineer / Mobile",
+  availableLangs: "English & Spanish",
   // Theme/Language
   lightMode: "Light",
   darkMode: "Dark",

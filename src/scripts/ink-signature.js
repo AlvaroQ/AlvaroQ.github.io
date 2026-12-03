@@ -301,6 +301,8 @@ function setup(hero) {
       writeStored(s.paused ? 'off' : null);
       updateButton();
       sync();
+      // The watermark (ink-watermark.js) freezes with the name.
+      document.dispatchEvent(new CustomEvent('inkpause', { detail: { paused: s.paused } }));
     });
   }
 

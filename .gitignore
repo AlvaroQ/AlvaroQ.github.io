@@ -43,6 +43,10 @@ auth.json
 # ============================================
 .claude/settings.local.json
 
+# Local AI assistant configuration (not published)
+CLAUDE.md
+.claude/
+
 # ============================================
 # IDE & Editor
 # ============================================

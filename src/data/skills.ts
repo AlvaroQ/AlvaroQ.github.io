@@ -23,7 +23,8 @@ export const skillCategories: SkillCategory[] = [
       { name: "KMP", years: 4, depth: 'core' },
       { name: "Android SDK", years: 13, depth: 'core' },
       { name: "iOS / Swift", years: 5, depth: 'familiar' },
-      { name: "Flutter", years: 3, depth: 'familiar' }
+      { name: "Flutter", years: 3, depth: 'familiar' },
+      { name: "Xamarin", years: 3, depth: 'familiar' }
     ]
   },
   {
@@ -41,7 +42,7 @@ export const skillCategories: SkillCategory[] = [
     title: { es: "IA y DevOps", en: "AI & DevOps" },
     skills: [
       { name: "Claude / Codex", years: 2, depth: 'core' },
-      { name: "Prompt Engineering", years: 2, depth: 'core' },
+      { name: "Prompt Engineering", years: 2, depth: 'solid' },
       { name: "GPT / Gemini / Grok", years: 2, depth: 'solid' },
       { name: "LangChain", years: 2, depth: 'solid' },
       { name: "MCP / RAG", years: 2, depth: 'solid' },
@@ -53,8 +54,9 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: "Biometrics", years: 11, depth: 'core' },
       { name: "Authentication / IDaaS", years: 8, depth: 'core' },
+      { name: "OAuth 2.0 / OIDC / Passkeys", years: 8, depth: 'core' },
       { name: "Encryption", years: 8, depth: 'solid' },
-      { name: "Pen-testing", years: 3, depth: 'core' }
+      { name: "Pen-testing", years: 8, depth: 'core' }
     ]
   }
 ];

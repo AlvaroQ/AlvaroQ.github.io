@@ -2,7 +2,7 @@
 // move at the same speed on 60, 144 and 180 Hz displays, and slower than before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, TICK_MS, SETTLE_TICKS, advance, waveSpeed, settleTicks, wallMask } from '../src/scripts/project-ripple.js';
+import { TUNE, TICK_MS, SETTLE_TICKS, advance, waveSpeed, settleTicks, wallMask, PROJECTS_LOOK, PORTRAIT_LOOK } from '../src/scripts/project-ripple.js';
 import { WAVE_SHADER, DROP_SHADER, RENDER_SHADER } from '../src/scripts/ripple-shader.js';
 
 /** Simulation ticks run over `seconds` of display frames at `hz`. */
@@ -93,4 +93,23 @@ test('the wave and drop passes zero the water inside the walls', () => {
     assert.match(src, /uniform sampler2D[^;]*\buM\b/);
     assert.match(src, /1\.\s*-\s*texture2D\(uM,v\)\.r/);
   }
+});
+
+// Portrait water (feat/content-refresh): the same ripple over the whole About portrait (frame and
+// photo), with the Projects rings; only where the water runs changes.
+test('the Projects scope keeps its walls, the 80 px top/bottom fade and reflecting edges', () => {
+  assert.deepEqual(PROJECTS_LOOK, { obstacles: '.media', edge: [80, 0], sponge: 0 });
+});
+
+test('the portrait is open water that fades and absorbs the waves at every edge', () => {
+  assert.equal(PORTRAIT_LOOK.obstacles, null);
+  assert.ok(PORTRAIT_LOOK.edge[0] > 0 && PORTRAIT_LOOK.edge[1] > 0);
+  assert.ok(PORTRAIT_LOOK.sponge > 0);
+});
+
+test('the scope settings reach the shaders as uniforms, the ring look stays fixed', () => {
+  assert.match(WAVE_SHADER, /uniform[^;]*\buSponge\b/);
+  assert.match(RENDER_SHADER, /uniform[^;]*\buEdge\b/);
+  assert.match(RENDER_SHADER, /0\.,\.12\)/);
+  assert.match(RENDER_SHADER, /gl_FragColor=vec4\(uInk\*a,a\)/);
 });

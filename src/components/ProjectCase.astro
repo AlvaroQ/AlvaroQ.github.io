@@ -85,13 +85,16 @@ const shots = await Promise.all(
   <header class="case-head">
     <h2 id="project-modal-title" class="case-title">{project.title}</h2>
     <p class="case-subtitle">{project.subtitle[lang]}</p>
-    {(links.demo || links.github) && (
+    {(links.demo || links.github || links.course) && (
       <p class="case-links">
         {links.demo && (
           <a class="btn btn-solid" href={links.demo} target="_blank" rel="noopener noreferrer">{strings.caseOpenDemo}</a>
         )}
         {links.github && (
           <a class="btn btn-ghost" href={links.github} target="_blank" rel="noopener noreferrer">{strings.viewOnGithub}</a>
+        )}
+        {links.course && (
+          <a class="btn btn-ghost" href={links.course} target="_blank" rel="noopener noreferrer">{strings.caseCourse}</a>
         )}
       </p>
     )}

@@ -14,6 +14,8 @@ type HttpsUrl = `https://${string}`;
 export interface ProjectLinks {
   github?: HttpsUrl;
   demo?: HttpsUrl;
+  /** Where the project was published as coursework (e.g. the DevExpert AI Expert projects page). */
+  course?: HttpsUrl;
 }
 
 export interface Project {
@@ -105,11 +107,11 @@ export const projects: Project[] = [
         en: "Frontend: Next.js 16 App Router + React 19 + React Compiler\nUI: Tailwind CSS 4 + Lightweight Charts + Recharts + Framer Motion\nState: Zustand (client) + TanStack Query (server)\nBackend: Firebase (Auth + Firestore, rules tested in the emulator)\nData: Yahoo Finance, SEC EDGAR (13F), FRED, EODHD, Polymarket, AAII and RSS\nPipelines: nightly jobs on a VPS + weekly GitHub Actions\nDeployment: Vercel (PWA)\nTesting: Vitest (~650 test files) + Playwright with performance budgets"
       },
       screenshots: [
-        "projects/per-growth-investing.webp",
         "projects/invirtiendo-site.webp",
-        "projects/sector-context-investing.webp",
-        "projects/sesion-investing.webp",
-        "projects/cartera-investing.webp"
+        "projects/market-breadth-investing.webp",
+        "projects/signals-investing.webp",
+        "projects/sector-stats-investing.webp",
+        "projects/smart-money-investing.webp"
       ],
       keyHighlights: [
         { es: "Monitor de mercado en tiempo real sin login: índices, amplitud, sectores, macro y valoración", en: "Real-time market monitor with no login: indices, breadth, sectors, macro and valuation" },
@@ -185,7 +187,7 @@ export const projects: Project[] = [
     ],
     techStack: ["Next.js", "React 19", "TypeScript", "Gemini", "Perplexity", "Claude", "OpenAI"],
     status: 'live',
-    links: { github: "https://github.com/AlvaroQ/chart-analyzer-and-stock-news", demo: "https://chart-analyzer-and-stock-news.vercel.app/" },
+    links: { github: "https://github.com/AlvaroQ/chart-analyzer-and-stock-news", demo: "https://chart-analyzer-and-stock-news.vercel.app/", course: "https://devexpert.io/cursos/expert/ai/proyectos#projectia" },
     caseStudy: {
       longDescription: {
         es: "Como inversor activo, necesitaba una herramienta que combinara análisis técnico con contexto de noticias en tiempo real. Este proyecto orquesta dos agentes IA, y cada usuario elige qué modelo potencia cada uno con su propia clave.",
@@ -249,7 +251,7 @@ export const projects: Project[] = [
       ],
     }
   },
-  // Compact grid, row 1: RAG Chatbot, Translation & Voice AI, Portfolio & Stock
+  // Compact grid, row 1: RAG Chatbot, Translation & Voice AI, Web Scraper Pro
   {
     slug: "rag-chatbot",
     title: "RAG Chatbot",
@@ -322,55 +324,7 @@ export const projects: Project[] = [
       ]
     }
   },
-  {
-    slug: "portfolio-stock",
-    title: "Portfolio & Stock",
-    subtitle: {
-      es: "Cartera con Alertas Automatizadas",
-      en: "Investment Management Platform with Automated Alerts"
-    },
-    description: {
-      es: "Plataforma que gestiona inversiones múlti-brokers, genera informes fiscales, analiza fundamentales y envía alertas inteligentes diarias y semanales sobre precios objetivo y movimientos significativos del mercado. Arquitectura segura con Cloud Functions como middleware.",
-      en: "Full-stack platform that consolidates investments from multiple brokers, generates tax reports, analyzes fundamentals with AI and sends intelligent daily and weekly alerts about target prices and significant market movements. Secure architecture with Cloud Functions as middleware."
-    },
-    features: [
-      { es: "Alertas Automatizadas n8n", en: "Automated n8n Alerts" },
-      { es: "Análisis Fundamental IA", en: "AI Fundamental Analysis" },
-      { es: "Arquitectura Segura", en: "Secure Architecture" },
-      { es: "Ratios de Valoración", en: "Valuation Ratios" }
-    ],
-    techStack: ["Next.js 15", "Firebase", "Cloud Functions", "n8n", "Docker", "Gemini 2.0", "Perplexity AI", "TypeScript"],
-    status: 'discontinued',
-    links: {},
-    caseStudy: {
-      longDescription: {
-        es: "⚠️ Proyecto descontinuado: El desarrollo se encuentra congelado debido a los elevados costos de suscripción a APIs financieras necesarias para datos en tiempo real.\n\nPlataforma integral que consolida inversiones de múltiples brokers, genera informes fiscales y permite tomar decisiones basadas en datos.\n\n## Dashboard\nVisión global con índices mundiales, materias primas y sectores. Cada acción incluye ficha con fundamentales, gráficos históricos, ratios (PER, PEG, EV/EBITDA, P/B) y fórmulas automatizadas (DCF, Graham, Lynch) para detectar oportunidades.\n\n## Sistema de Alertas Inteligentes\nHe desplegado un contenedor Docker con n8n en mi NAS Synology que ejecuta workflows automatizados diarios y semanales con dos frentes de análisis:\n› Alertas de Precio Objetivo: Compara los precios de alerta del usuario (Firebase) con cotizaciones en tiempo real, notificando cuando un valor alcanza su objetivo de compra o venta.\n› Análisis de Movimientos: Identifica las mayores subidas y bajadas de tu cartera, busca noticias relevantes con IA y analiza las posibles causas de cada movimiento.\n\n## Seguridad como Prioridad\nToda comunicación con APIs externas pasa por Cloud Functions como middleware seguro: protege claves de API, valida peticiones y garantiza que datos sensibles nunca se exponen al cliente.\n\n## Análisis y Reporting\nInformes anuales con rentabilidades, mejores/peores valores y posiciones cerradas para declaración fiscal.",
-        en: "⚠️ Discontinued project: Development is frozen due to the high subscription costs of financial APIs required for real-time data.\n\nComprehensive platform that consolidates investments from multiple brokers, generates tax reports and enables data-driven decisions.\n\n## Dashboard\nGlobal vision with world indices, commodities and sectors. Each stock includes fundamentals, historical charts, ratios (P/E, PEG, EV/EBITDA, P/B) and automated formulas (DCF, Graham, Lynch) to detect opportunities.\n\n## Intelligent Alert System\nI've deployed a Docker container with n8n on my Synology NAS running automated daily and weekly workflows with two analysis fronts:\n› Target Price Alerts: Compares user alert prices (Firebase) with real-time quotes, notifying when a stock reaches its buy or sell target.\n› Movement Analysis: Identifies the biggest gainers and losers in your portfolio, searches relevant news with AI and analyzes the causes behind each movement.\n\n## Security as Priority\nAll external API communication goes through Cloud Functions as secure middleware: protects API keys, validates requests and ensures sensitive data is never exposed to the client.\n\n## Analysis and Reporting\nAnnual reports with returns, best/worst performers and closed positions for tax filing."
-      },
-      architecture: {
-        es: "Frontend: Next.js 15 App Router + React Server Components\nUI: TailwindCSS + Shadcn/ui + TradingView Charts\nBackend: Firebase (Auth, Firestore, Cloud Functions como middleware)\nAutomatización: Docker + n8n en Synology NAS (alertas diarias/semanales)\nIA Análisis: Gemini 2.0 Flash (fundamentales + gráficos)\nIA Noticias: Perplexity AI (sonar-pro)\nSeguridad: Cloud Functions validan y protegen todas las APIs\nDespliegue: Vercel + Firebase",
-        en: "Frontend: Next.js 15 App Router + React Server Components\nUI: TailwindCSS + Shadcn/ui + TradingView Charts\nBackend: Firebase (Auth, Firestore, Cloud Functions as middleware)\nAutomation: Docker + n8n on Synology NAS (daily/weekly alerts)\nAI Analysis: Gemini 2.0 Flash (fundamentals + charts)\nAI News: Perplexity AI (sonar-pro)\nSecurity: Cloud Functions validate and protect all APIs\nDeployment: Vercel + Firebase"
-      },
-      screenshots: [
-        "projects/portfolio-and-stock-dashboard.webp",
-        "projects/portfolio-and-stock-cartera.webp",
-        "projects/portfolio-and-stock-stock.webp",
-        "projects/portfolio-and-stock-informe.webp"
-      ],
-      keyHighlights: [
-        { es: "Alertas automáticas: precios objetivo y análisis de movimientos vía n8n + Docker", en: "Automated alerts: target prices and movement analysis via n8n + Docker" },
-        { es: "Arquitectura segura: Cloud Functions como middleware protegiendo APIs", en: "Secure architecture: Cloud Functions as middleware protecting APIs" },
-        { es: "Notificaciones inteligentes diarias y semanales con análisis de causas", en: "Intelligent daily and weekly notifications with cause analysis" },
-        { es: "Informes fiscales anuales con rentabilidades y posiciones cerradas", en: "Annual tax reports with returns and closed positions" },
-        { es: "Visión global: índices mundiales, materias primas y sectores", en: "Global vision: world indices, commodities and sectors" },
-        { es: "Fórmulas de valoración automatizadas: DCF, Graham Number, Peter Lynch", en: "Automated valuation formulas: DCF, Graham Number, Peter Lynch" },
-        { es: "Dashboard multi-broker con P&L en tiempo real y multi-divisa", en: "Multi-broker dashboard with real-time P&L and multi-currency" },
-        { es: "IA busca noticias relevantes para explicar movimientos significativos", en: "AI searches relevant news to explain significant movements" }
-      ]
-    }
-  },
-  // Compact grid, row 2: Web Scraper Pro, Lotto Scan, YouTube Downloader
-  {
+    {
     slug: "web-scraper-pro",
     title: "Web Scraper Pro",
     subtitle: { es: "Scraper con Anti-Detección", en: "Scraper with Anti-Detection" },
@@ -404,6 +358,7 @@ export const projects: Project[] = [
       ]
     }
   },
+  // Compact grid, row 2: Lotto Scan, YouTube Downloader
   {
     slug: "lotto-scan",
     title: "Lotto Scan",
