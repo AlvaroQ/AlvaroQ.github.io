@@ -62,6 +62,7 @@ export const en: Strings = {
   caseScreenshots: "Screenshots",
   caseClose: "Close",
   caseOpenDemo: "Open demo",
+  caseCourse: "AI Expert course · DevExpert",
   screenshotAlt: "Screenshot {n} of {title}",
   lightboxLabel: "Enlarged screenshot",
   lightboxPrev: "Previous image",

@@ -14,6 +14,8 @@ type HttpsUrl = `https://${string}`;
 export interface ProjectLinks {
   github?: HttpsUrl;
   demo?: HttpsUrl;
+  /** Where the project was published as coursework (e.g. the DevExpert AI Expert projects page). */
+  course?: HttpsUrl;
 }
 
 export interface Project {
@@ -185,7 +187,7 @@ export const projects: Project[] = [
     ],
     techStack: ["Next.js", "React 19", "TypeScript", "Gemini", "Perplexity", "Claude", "OpenAI"],
     status: 'live',
-    links: { github: "https://github.com/AlvaroQ/chart-analyzer-and-stock-news", demo: "https://chart-analyzer-and-stock-news.vercel.app/" },
+    links: { github: "https://github.com/AlvaroQ/chart-analyzer-and-stock-news", demo: "https://chart-analyzer-and-stock-news.vercel.app/", course: "https://devexpert.io/cursos/expert/ai/proyectos#projectia" },
     caseStudy: {
       longDescription: {
         es: "Como inversor activo, necesitaba una herramienta que combinara análisis técnico con contexto de noticias en tiempo real. Este proyecto orquesta dos agentes IA, y cada usuario elige qué modelo potencia cada uno con su propia clave.",

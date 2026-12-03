@@ -473,6 +473,13 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.deepEqual(shots, ['chart-analyzer-and-stock-news', 'chart-analyzer-claude-analysis']);
   });
 
+  test(`${lang}: Chart Analyzer case links to the DevExpert AI Expert course projects`, () => {
+    const link = root.querySelectorAll('template[data-case="chart-analyzer"] a').find((a) => a.getAttribute('href') === 'https://devexpert.io/cursos/expert/ai/proyectos#projectia');
+    assert.ok(link, 'course link missing');
+    assert.match(link.textContent, /DevExpert/);
+    assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+  });
+
   test(`${lang}: acta-minutes case links to its GitHub repository`, () => {
     const links = root.querySelectorAll('template[data-case="acta-minutes"] a').map((a) => a.getAttribute('href'));
     assert.ok(links.includes('https://github.com/AlvaroQ/acta-minutes'));

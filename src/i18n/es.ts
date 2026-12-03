@@ -61,6 +61,7 @@ export const es = {
   caseScreenshots: "Capturas",
   caseClose: "Cerrar",
   caseOpenDemo: "Abrir demo",
+  caseCourse: "Curso AI Expert · DevExpert",
   screenshotAlt: "Captura {n} de {title}",
   lightboxLabel: "Captura ampliada",
   lightboxPrev: "Imagen anterior",
