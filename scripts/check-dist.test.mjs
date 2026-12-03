@@ -308,10 +308,21 @@ for (const [lang, root] of Object.entries(dom)) {
     const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
     for (const card of root.querySelectorAll('article.card')) {
       const slug = card.querySelector('[data-open-case]').getAttribute('data-open-case');
-      if (['lotto-scan', 'web-scraper-pro'].includes(slug)) continue;
+      if (['lotto-scan', 'web-scraper-pro', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site'].includes(slug)) continue;
       assert.equal(stem(card.querySelector('.media img')), stem(root.querySelector(`template[data-case="${slug}"] .case-shot img`)), slug);
     }
   });
+
+  const promos = { 'acta-minutes': 'acta-minutes', 'invirtiendo-site': 'invirtiendo-site', 'briefing-mundial': 'briefing-mundial-markets',
+    'chart-analyzer': 'chart-analyzer-and-stock-news', 'adivina-perro': 'adivina-perro-banner' };
+  for (const [slug, shot] of Object.entries(promos)) {
+    test(`${lang}: ${slug} card uses its promo cover while the case keeps the real screenshot`, () => {
+      const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
+      const card = root.querySelector(`[data-open-case="${slug}"]`).closest('article.card');
+      assert.equal(stem(card.querySelector('.media img')), `${slug}-promo`);
+      assert.equal(stem(root.querySelector(`template[data-case="${slug}"] .case-shot img`)), shot);
+    });
+  }
 }
 
 test('personal notes and pasted images are not published', () => {
