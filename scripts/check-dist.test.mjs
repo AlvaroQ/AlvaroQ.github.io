@@ -577,6 +577,33 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.ok(links.slice(1).every((a) => a.classList.contains('btn-ghost')));
   });
 
+  test(`${lang}: the hero shows the availability as a labelled list of three chips`, () => {
+    const list = root.querySelector('.hero ul.availability');
+    assert.ok(list, 'no availability list in the hero');
+    assert.equal(list.getAttribute('aria-label'), lang === 'es' ? 'Disponibilidad' : 'Availability');
+    assert.deepEqual(list.querySelectorAll('li').map((li) => li.textContent.trim()),
+      lang === 'es'
+        ? ['Abierto a Senior/Staff', 'Madrid · remoto o híbrido', 'AI Engineer / Mobile']
+        : ['Open to Senior/Staff', 'Madrid · remote or hybrid', 'AI Engineer / Mobile']);
+    const dot = list.querySelector('li .status-dot');
+    assert.ok(dot, 'the first chip has no status dot');
+    assert.equal(dot.getAttribute('aria-hidden'), 'true');
+  });
+
+  test(`${lang}: the contact availability line ends with a prefilled email CTA`, () => {
+    const contactSection = root.querySelector('#contact');
+    const line = contactSection.querySelector('.availability-line');
+    assert.ok(line, 'no availability line in contact');
+    assert.equal(line.querySelectorAll('span.whitespace-nowrap').length, 4);
+    const cta = contactSection.querySelector('a.contact-cta');
+    assert.ok(cta, 'no contact CTA');
+    assert.ok(cta.classList.contains('btn-solid'));
+    assert.equal(cta.textContent.trim(), lang === 'es' ? 'Escríbeme' : 'Email me');
+    const href = cta.getAttribute('href');
+    assert.ok(href.startsWith('mailto:alvaroquintanapalacios@gmail.com?subject='), href);
+    assert.equal(decodeURIComponent(href.split('subject=')[1]), BRAND[lang].subject);
+  });
+
   test(`${lang}: the hero no longer shows the release proof line`, () => {
     assert.equal(root.querySelectorAll('.hero .proof').length, 0);
     assert.ok(!textOf(root.querySelector('.hero')).includes(BRAND[lang].proof));

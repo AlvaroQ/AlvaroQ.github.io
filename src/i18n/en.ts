@@ -102,8 +102,14 @@ export const en: Strings = {
   emailLabel: "Email: ",
   locationLabel: "Location: ",
   catLinks: "$ cat links.txt",
-  availableFor: "Open to Senior/Staff roles • Remote or hybrid in Madrid • AI Engineer / Mobile • English & Spanish",
-
+  // Availability: full segments for the contact line, short ones for the hero chips
+  availabilityLabel: "Availability",
+  availableRole: "Open to Senior/Staff roles",
+  availableRoleShort: "Open to Senior/Staff",
+  availableWhere: "Remote or hybrid in Madrid",
+  availableWhereShort: "Madrid · remote or hybrid",
+  availableTrack: "AI Engineer / Mobile",
+  availableLangs: "English & Spanish",
   // Theme/Language
   lightMode: "Light",
   darkMode: "Dark",
