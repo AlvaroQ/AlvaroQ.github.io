@@ -450,9 +450,14 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
-// invirtiendo.site case (L10): the PER vs growth chart is the cover (first shot), then the rest,
+// invirtiendo.site case: the market monitor opens the case (first shot), then the rest,
 // and the tech stack in the left column of the case.
-const INVIRTIENDO_SHOTS = ['per-growth-investing', 'invirtiendo-site', 'sector-context-investing', 'sesion-investing', 'cartera-investing'];
+const INVIRTIENDO_SHOTS = ['invirtiendo-site', 'market-breadth-investing', 'signals-investing', 'sector-stats-investing', 'smart-money-investing'];
+// The portfolio screenshots showed real money: they must not be published at all.
+test('invirtiendo.site portfolio screenshots with real money are not published', () => {
+  const stray = walk(dist).filter((f) => /(sesion|cartera)-investing/.test(f));
+  assert.deepEqual(stray, []);
+});
 for (const [lang, root] of Object.entries(dom)) {
   test(`${lang}: invirtiendo.site case screenshots in the requested order`, () => {
     const shots = root
