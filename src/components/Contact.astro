@@ -8,8 +8,6 @@ interface Props {
 }
 
 const { strings } = Astro.props;
-// Each segment stays on one line so "Senior/Staff" never splits at its slash.
-const availability = [strings.availableRole, strings.availableWhere, strings.availableTrack, strings.availableLangs];
 // The address may only break before the "@" (never inside "gmail.com").
 const [emailUser, emailDomain] = contact.email.split('@');
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(strings.emailSubject)}`;
@@ -21,11 +19,6 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(strings.ema
       <!-- Editorial lead -->
       <div class="animate-on-scroll">
         <p class="font-display text-[clamp(26px,3vw,38px)] leading-[1.2] text-(--ink)">{strings.contactLead}</p>
-        <p class="availability-line mt-6 font-display text-[clamp(18px,1.8vw,22px)] italic leading-snug text-balance text-(--ink-2)">
-          {availability.map((part, i) => (
-            <Fragment>{i > 0 && ' • '}<span class="whitespace-nowrap">{part}</span></Fragment>
-          ))}
-        </p>
         <a class="contact-cta btn btn-solid mt-8" href={mailto}>{strings.heroCtaEmail}</a>
       </div>
 

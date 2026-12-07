@@ -4,7 +4,7 @@
 // screenshots are not requested until the visitor asks for the case.
 import type { Lang, Strings } from '../i18n';
 import type { Project } from '../data/projects';
-import { thumbFor } from '../lib/images';
+import { responsive, thumbFor } from '../lib/images';
 
 interface Props {
   project: Project;
@@ -15,18 +15,32 @@ interface Props {
 const { project, lang, strings } = Astro.props;
 const { caseStudy, links } = project;
 
-// ---- Long description: paragraphs, "## " headings, "›" bullets and `code` spans ----
-type Span = { text: string; code: boolean };
+// ---- Long description: paragraphs, "## " headings, "›" bullets, `code` spans and [text](https://…) links ----
+type Span = { text: string; code: boolean; href?: string };
 type Block =
   | { kind: 'heading'; text: string }
   | { kind: 'paragraph'; spans: Span[] }
   | { kind: 'list'; items: Span[][] };
 
-function spansOf(text: string): Span[] {
+const LINK = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+
+function codeSpansOf(text: string): Span[] {
   return text
     .split('`')
     .map((part, i) => ({ text: part, code: i % 2 === 1 }))
     .filter((span) => span.text !== '');
+}
+
+function spansOf(text: string): Span[] {
+  const spans: Span[] = [];
+  let at = 0;
+  for (const m of text.matchAll(LINK)) {
+    spans.push(...codeSpansOf(text.slice(at, m.index)));
+    spans.push({ text: m[1], code: false, href: m[2] });
+    at = (m.index ?? 0) + m[0].length;
+  }
+  spans.push(...codeSpansOf(text.slice(at)));
+  return spans;
 }
 
 function blocksOf(source: string): Block[] {
@@ -79,6 +93,8 @@ const shots = await Promise.all(
     alt: strings.screenshotAlt.replace('{n}', String(i + 1)).replace('{title}', project.title),
   })),
 );
+const video = caseStudy.video;
+const poster = video ? await responsive(video.poster, [video.width]) : null;
 ---
 
 <template data-case={project.slug}>
@@ -102,6 +118,23 @@ const shots = await Promise.all(
 
   <div class="case-body">
     <div class="case-main">
+      {video && poster && (
+        <figure class="case-video">
+          <video
+            controls
+            playsinline
+            preload="none"
+            poster={poster.src}
+            width={video.width}
+            height={video.height}
+            lang={video.lang}
+            aria-label={video.label[lang]}
+          >
+            <source src={video.src} type="video/mp4" />
+          </video>
+        </figure>
+      )}
+
       <div class="case-prose">
         {blocks.map((block) =>
           block.kind === 'heading' ? (
@@ -109,11 +142,11 @@ const shots = await Promise.all(
           ) : block.kind === 'list' ? (
             <ul class="case-bullets">
               {block.items.map((item) => (
-                <li>{item.map((span) => (span.code ? <code>{span.text}</code> : span.text))}</li>
+                <li>{item.map((span) => (span.href ? <a href={span.href} target="_blank" rel="noopener noreferrer">{span.text}</a> : span.code ? <code>{span.text}</code> : span.text))}</li>
               ))}
             </ul>
           ) : (
-            <p>{block.spans.map((span) => (span.code ? <code>{span.text}</code> : span.text))}</p>
+            <p>{block.spans.map((span) => (span.href ? <a href={span.href} target="_blank" rel="noopener noreferrer">{span.text}</a> : span.code ? <code>{span.text}</code> : span.text))}</p>
           ),
         )}
       </div>
@@ -291,6 +324,21 @@ const shots = await Promise.all(
   .case-section {
     display: grid;
     gap: 12px;
+  }
+
+  .case-video {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+  }
+
+  .case-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 
   .case-architecture {

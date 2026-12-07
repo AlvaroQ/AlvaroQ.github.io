@@ -1,4 +1,4 @@
-import type { Localized } from '../i18n';
+import type { Lang, Localized } from '../i18n';
 
 export interface CaseStudy {
   longDescription: Localized;
@@ -6,6 +6,21 @@ export interface CaseStudy {
   /** Image keys relative to src/assets, e.g. "projects/rag-chatbot.webp". */
   screenshots: string[];
   keyHighlights: Localized[];
+  /** Optional promo video, first block of the case; loaded only when the visitor presses play. */
+  video?: CaseVideo;
+}
+
+export interface CaseVideo {
+  /** Self-hosted file under public/videos (H.264 MP4 with the index at the start). */
+  src: `/videos/${string}.mp4`;
+  /** Image key relative to src/assets, shown until the video plays. */
+  poster: string;
+  /** Spoken language of the video. */
+  lang: Lang;
+  width: number;
+  height: number;
+  /** Accessible name; say the language when it differs from the page. */
+  label: Localized;
 }
 
 /** External links must be https (checked by TypeScript here and by check-dist on the output). */
@@ -32,7 +47,7 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  // Featured rows: acta-minutes, invirtiendo.site, Briefing Mundial, Chart Analyzer, Adivina Perro
+  // Featured rows: acta-minutes, invirtiendo, Briefing Mundial, Chart Analyzer, Adivina Perro
   {
     slug: "acta-minutes",
     title: "acta-minutes",
@@ -61,8 +76,17 @@ export const projects: Project[] = [
         es: "CLI: Python (sin dependencias externas) que orquesta grabación, transcripción y acta\nCaptura: dos grabadores en Swift, micrófono y process tap de Core Audio (macOS 14.2+)\nTranscripción: whisper.cpp en local con glosario de términos\nActa: Claude Code sin herramientas, sin MCP y sin ajustes personales\nApp: SwiftUI en la barra de menús sobre la CLI, con salida JSON\nAudio: ffmpeg, mezcla mono AAC alineada con la transcripción\nInstalación: script único con Homebrew y firma local",
         en: "CLI: Python (no external dependencies) orchestrating recording, transcription and minutes\nCapture: two Swift recorders, microphone and Core Audio process tap (macOS 14.2+)\nTranscription: local whisper.cpp with a terms glossary\nMinutes: Claude Code with no tools, no MCP and no personal settings\nApp: SwiftUI menu bar app over the CLI, using JSON output\nAudio: ffmpeg, mono AAC mix aligned with the transcript\nInstall: single script with Homebrew and local signing"
       },
+      video: {
+        src: "/videos/acta-minutes-promo-es.mp4",
+        poster: "projects/acta-minutes-promo-poster.webp",
+        lang: "es",
+        width: 1280,
+        height: 720,
+        label: { es: "Vídeo de acta-minutes", en: "acta-minutes video (in Spanish)" }
+      },
       screenshots: [
         "projects/acta-minutes.webp",
+        "projects/acta-minutes-translation.webp",
         "projects/acta-minutes-menu-settings.webp"
       ],
       keyHighlights: [
@@ -79,7 +103,7 @@ export const projects: Project[] = [
   },
   {
     slug: "invirtiendo-site",
-    title: "invirtiendo.site",
+    title: "invirtiendo",
     subtitle: {
       es: "Monitor de Mercado y Cartera en Tiempo Real",
       en: "Real-Time Market Monitor & Portfolio Tracker"
@@ -96,15 +120,23 @@ export const projects: Project[] = [
     ],
     techStack: ["Next.js 16", "React 19", "Firebase", "TanStack Query", "Zustand", "Lightweight Charts", "Yahoo Finance", "SEC EDGAR"],
     status: 'live',
-    links: { demo: "https://www.invirtiendo.site/" },
+    links: {},
     caseStudy: {
       longDescription: {
-        es: "invirtiendo.site nació como el dashboard de mi cartera y ha crecido hasta convertirse en un monitor completo del mercado: qué se mueve, por qué y dónde están las mejores oportunidades, junto a un seguimiento a fondo de una cartera de acciones o ETFs.\n\n## El Mercado de un Vistazo\nÍndices globales, amplitud del S&P 500, rotación sectorial, macroeconomía y valoración en una sola pantalla y sin login. El mapa sectorial cubre 19 industrias y ~436 empresas cotizadas en EE. UU. con valoración Fair PE relativa, y cada empresa tiene su ficha con DCF interactivo y tesis de inversión.\n\n## Rastreo de Oportunidades\nRanking GARP cuantitativo recalculado cada semana (crecimiento, valoración, calidad y momentum), señales técnicas de compra (golden cross, ruptura de 52 semanas, pullback, recuperación de RSI, MACD alcista), movimientos de los superinversores en sus 13F, probabilidades de los mercados de predicción y una agenda de Fed, BCE, macro y resultados.\n\n## Tu Cartera al Detalle\nImporta tu CSV y obtén CAGR, volatilidad, Sharpe y máximo drawdown, rayos X de ETFs con detección de solapamientos, exposición a divisas, correlaciones, alertas de precio y tax-loss harvesting, con exportación a PDF y Excel.\n\n## Ingeniería\n85 módulos de feature con la misma estructura (tipos, servicios, hooks y componentes), pipelines de datos nocturnos y semanales que alimentan Firestore y un quality gate con type-check, lint, tests, escaneo de secretos y presupuestos de rendimiento en Playwright.",
-        en: "invirtiendo.site started as my portfolio dashboard and has grown into a complete market monitor: what is moving, why, and where the best opportunities are, together with in-depth tracking of a stock or ETF portfolio.\n\n## The Market at a Glance\nGlobal indices, S&P 500 breadth, sector rotation, macroeconomics and valuation on a single screen, no login. The sector map covers 19 industries and ~436 US-listed companies valued on relative Fair P/E, and every company has its own page with an interactive DCF and an investment thesis.\n\n## Opportunity Tracking\nA quantitative GARP ranking recalculated every week (growth, valuation, quality and momentum), technical buy signals (golden cross, 52-week breakout, pullback, RSI recovery, bullish MACD), superinvestor moves from their 13F filings, prediction-market odds and a calendar of Fed, ECB, macro and earnings events.\n\n## Your Portfolio in Depth\nImport your CSV and get CAGR, volatility, Sharpe and maximum drawdown, an ETF X-ray with overlap detection, currency exposure, correlations, price alerts and tax-loss harvesting, with PDF and Excel export.\n\n## Engineering\n85 feature modules with the same structure (types, services, hooks and components), nightly and weekly data pipelines feeding Firestore, and a quality gate with type-check, lint, tests, secret scanning and Playwright performance budgets."
+        es: "invirtiendo nació como el dashboard de mi cartera y ha crecido hasta convertirse en un monitor completo del mercado: qué se mueve, por qué y dónde están las mejores oportunidades, junto a un seguimiento a fondo de una cartera de acciones o ETFs.\n\n## El Mercado de un Vistazo\nÍndices globales, amplitud del S&P 500, rotación sectorial, macroeconomía y valoración en una sola pantalla y sin login. El mapa sectorial cubre 19 industrias y ~436 empresas cotizadas en EE. UU. con valoración Fair PE relativa, y cada empresa tiene su ficha con DCF interactivo y tesis de inversión.\n\n## Rastreo de Oportunidades\nRanking GARP cuantitativo recalculado cada semana (crecimiento, valoración, calidad y momentum), señales técnicas de compra (golden cross, ruptura de 52 semanas, pullback, recuperación de RSI, MACD alcista), movimientos de los superinversores en sus 13F, probabilidades de los mercados de predicción y una agenda de Fed, BCE, macro y resultados.\n\n## Tu Cartera al Detalle\nImporta tu CSV y obtén CAGR, volatilidad, Sharpe y máximo drawdown, rayos X de ETFs con detección de solapamientos, exposición a divisas, correlaciones, alertas de precio y tax-loss harvesting, con exportación a PDF y Excel.\n\n## Ingeniería\n85 módulos de feature con la misma estructura (tipos, servicios, hooks y componentes), pipelines de datos nocturnos y semanales que alimentan Firestore y un quality gate con type-check, lint, tests, escaneo de secretos y presupuestos de rendimiento en Playwright.",
+        en: "invirtiendo started as my portfolio dashboard and has grown into a complete market monitor: what is moving, why, and where the best opportunities are, together with in-depth tracking of a stock or ETF portfolio.\n\n## The Market at a Glance\nGlobal indices, S&P 500 breadth, sector rotation, macroeconomics and valuation on a single screen, no login. The sector map covers 19 industries and ~436 US-listed companies valued on relative Fair P/E, and every company has its own page with an interactive DCF and an investment thesis.\n\n## Opportunity Tracking\nA quantitative GARP ranking recalculated every week (growth, valuation, quality and momentum), technical buy signals (golden cross, 52-week breakout, pullback, RSI recovery, bullish MACD), superinvestor moves from their 13F filings, prediction-market odds and a calendar of Fed, ECB, macro and earnings events.\n\n## Your Portfolio in Depth\nImport your CSV and get CAGR, volatility, Sharpe and maximum drawdown, an ETF X-ray with overlap detection, currency exposure, correlations, price alerts and tax-loss harvesting, with PDF and Excel export.\n\n## Engineering\n85 feature modules with the same structure (types, services, hooks and components), nightly and weekly data pipelines feeding Firestore, and a quality gate with type-check, lint, tests, secret scanning and Playwright performance budgets."
       },
       architecture: {
         es: "Frontend: Next.js 16 App Router + React 19 + React Compiler\nUI: Tailwind CSS 4 + Lightweight Charts + Recharts + Framer Motion\nEstado: Zustand (cliente) + TanStack Query (servidor)\nBackend: Firebase (Auth + Firestore, reglas con tests en emulador)\nDatos: Yahoo Finance, SEC EDGAR (13F), FRED, EODHD, Polymarket, AAII y RSS\nPipelines: jobs nocturnos en VPS + GitHub Actions semanales\nDespliegue: Vercel (PWA)\nTesting: Vitest (~650 ficheros de test) + Playwright con presupuestos de rendimiento",
         en: "Frontend: Next.js 16 App Router + React 19 + React Compiler\nUI: Tailwind CSS 4 + Lightweight Charts + Recharts + Framer Motion\nState: Zustand (client) + TanStack Query (server)\nBackend: Firebase (Auth + Firestore, rules tested in the emulator)\nData: Yahoo Finance, SEC EDGAR (13F), FRED, EODHD, Polymarket, AAII and RSS\nPipelines: nightly jobs on a VPS + weekly GitHub Actions\nDeployment: Vercel (PWA)\nTesting: Vitest (~650 test files) + Playwright with performance budgets"
+      },
+      video: {
+        src: "/videos/invirtiendo-promo-es.mp4",
+        poster: "projects/invirtiendo-promo-poster.webp",
+        lang: "es",
+        width: 1280,
+        height: 720,
+        label: { es: "Vídeo de invirtiendo", en: "invirtiendo video (in Spanish)" }
       },
       screenshots: [
         "projects/invirtiendo-site.webp",
@@ -133,11 +165,11 @@ export const projects: Project[] = [
       en: "The world's markets, summed up in your inbox every morning"
     },
     description: {
-      es: "Un briefing diario que llega por email cada mañana a las 10:15 con todo lo que importa antes de que abra Wall Street: índices de Europa, EE. UU. y Asia, sectores y los mejores y peores del S&P 500, movimientos tras resultados, la agenda macro y alertas fuera de umbral. Claude rastrea las noticias de las empresas de mi cartera, resume los correos de las últimas 24 horas y condensa la actualidad económica, tecnológica y geopolítica, todo en un email HTML oscuro cuidado al detalle para Gmail.",
-      en: "A daily briefing that lands by email every morning at 10:15 with everything that matters before Wall Street opens: European, US and Asian indices, S&P 500 sectors and top and bottom movers, post-earnings moves, the macro calendar and out-of-range alerts. Claude tracks news on the companies in my portfolio, summarises the last 24 hours of email and condenses the economic, tech and geopolitical news, all in a dark HTML email crafted down to the detail for Gmail."
+      es: "Un briefing diario que llega por email cada mañana a las 09:00 con todo lo que importa antes de que abra Wall Street: índices de Europa, EE. UU. y Asia, sectores y los mejores y peores del S&P 500, movimientos tras resultados, la agenda macro y alertas fuera de umbral. Claude rastrea las noticias de las empresas de mi cartera, resume los correos de las últimas 24 horas y condensa la actualidad económica, tecnológica y geopolítica, todo en un email HTML oscuro cuidado al detalle para Gmail.",
+      en: "A daily briefing that lands by email every morning at 09:00 with everything that matters before Wall Street opens: European, US and Asian indices, S&P 500 sectors and top and bottom movers, post-earnings moves, the macro calendar and out-of-range alerts. Claude tracks news on the companies in my portfolio, summarises the last 24 hours of email and condenses the economic, tech and geopolitical news, all in a dark HTML email crafted down to the detail for Gmail."
     },
     features: [
-      { es: "Cada Mañana a las 10:15", en: "Every Morning at 10:15" },
+      { es: "Cada Mañana a las 09:00", en: "Every Morning at 09:00" },
       { es: "Noticias de Mi Cartera con IA", en: "AI News on My Portfolio" },
       { es: "Correo de 24 h Resumido", en: "24 h of Email Summarised" },
       { es: "Mercados, Macro y Alertas", en: "Markets, Macro & Alerts" }
@@ -147,12 +179,20 @@ export const projects: Project[] = [
     links: {},
     caseStudy: {
       longDescription: {
-        es: "Briefing Mundial es el email que abro cada mañana: un job desatendido en un VPS que a las 10:15 reúne mercados, noticias, macro, mi cartera y mi correo, y me lo entrega como un informe oscuro, por secciones y legible de un vistazo en el móvil.\n\n## El Mundo en una Pantalla\nÍndices de Europa, EE. UU. y Asia con su bandera, futuros, VIX, EUR/USD, dólar, bitcoin, oro, plata, petróleo y los bonos de EE. UU. a 2 y 10 años, el sentimiento de Fear & Greed y AAII, los sectores del S&P 500 y los cinco mejores y peores de sus 503 empresas. Las alertas saltan cuando algo se sale de su umbral y un resumen ejecutivo lo condensa todo en tres líneas.\n\n## Resultados y Agenda\nMovimientos tras resultados en el S&P 500 y el Nasdaq-100 con el BPA frente a la estimación, el after-hours y una línea que explica el porqué, junto a una agenda de datos macro y resultados de las empresas que sigo.\n\n## Mi Cartera y Mi Correo\n«Tu cartera hoy» calcula el movimiento de la sesión ponderado por posición y su impacto en euros a partir de mis operaciones en Firestore. Claude filtra por relevancia las noticias de cada empresa que tengo o sigo, y resume por categorías los correos de las últimas 24 horas sin marcar ninguno como leído.\n\n## Ingeniería\nPython con solo la biblioteca estándar, resúmenes de Claude por lotes y cacheados por URL, con alternativa sin IA cuando algo falla. El email es HTML con tablas, compatible con Gmail: tema oscuro, tarjetas por sección, dos columnas que se apilan en el móvil y versión de texto, cubierto por más de 240 tests.",
-        en: "Briefing Mundial is the email I open every morning: an unattended job on a VPS that gathers markets, news, macro, my portfolio and my inbox at 10:15 and delivers them as a dark, sectioned report readable at a glance on a phone.\n\n## The World on One Screen\nEuropean, US and Asian indices with their flags, futures, VIX, EUR/USD, the dollar, bitcoin, gold, silver, oil and 2- and 10-year US Treasuries, Fear & Greed and AAII sentiment, the S&P 500 sectors and the five best and worst of its 503 companies. Alerts fire when anything leaves its range, and an executive summary condenses it all into three lines.\n\n## Earnings and Calendar\nPost-earnings moves across the S&P 500 and the Nasdaq-100 with EPS against the estimate, the after-hours move and a line explaining why, plus a calendar of macro releases and earnings from the companies I follow.\n\n## My Portfolio and My Inbox\n\"Tu cartera hoy\" works out the session's position-weighted move and its impact in euros from my trades in Firestore. Claude filters each holding's and watched company's news for relevance, and summarises the last 24 hours of email by category without marking a single message as read.\n\n## Engineering\nPython on the standard library alone, Claude summaries batched and cached by URL, with a no-AI fallback whenever something fails. The email is table-based HTML built for Gmail: dark theme, a card per section, two columns that stack on a phone and a plain-text version, covered by more than 240 tests."
+        es: "Briefing Mundial es el email que abro cada mañana: un job desatendido en un VPS que a las 09:00 reúne mercados, noticias, macro, mi cartera y mi correo, y me lo entrega como un informe oscuro, por secciones y legible de un vistazo en el móvil.\n\n## El Mundo en una Pantalla\nÍndices de Europa, EE. UU. y Asia con su bandera, futuros, VIX, EUR/USD, dólar, bitcoin, oro, plata, petróleo y los bonos de EE. UU. a 2 y 10 años, el sentimiento de Fear & Greed y AAII, los sectores del S&P 500 y los cinco mejores y peores de sus 503 empresas. Las alertas saltan cuando algo se sale de su umbral y un resumen ejecutivo lo condensa todo en tres líneas.\n\n## Resultados y Agenda\nMovimientos tras resultados en el S&P 500 y el Nasdaq-100 con el BPA frente a la estimación, el after-hours y una línea que explica el porqué, junto a una agenda de datos macro y resultados de las empresas que sigo.\n\n## Mi Cartera y Mi Correo\n«Tu cartera hoy» calcula el movimiento de la sesión ponderado por posición y su impacto en euros a partir de mis operaciones en Firestore. Claude filtra por relevancia las noticias de cada empresa que tengo o sigo, y resume por categorías los correos de las últimas 24 horas sin marcar ninguno como leído.\n\n## Ingeniería\nPython con solo la biblioteca estándar, resúmenes de Claude por lotes y cacheados por URL, con alternativa sin IA cuando algo falla. El email es HTML con tablas, compatible con Gmail: tema oscuro, tarjetas por sección, dos columnas que se apilan en el móvil y versión de texto, cubierto por más de 240 tests.",
+        en: "Briefing Mundial is the email I open every morning: an unattended job on a VPS that gathers markets, news, macro, my portfolio and my inbox at 09:00 and delivers them as a dark, sectioned report readable at a glance on a phone.\n\n## The World on One Screen\nEuropean, US and Asian indices with their flags, futures, VIX, EUR/USD, the dollar, bitcoin, gold, silver, oil and 2- and 10-year US Treasuries, Fear & Greed and AAII sentiment, the S&P 500 sectors and the five best and worst of its 503 companies. Alerts fire when anything leaves its range, and an executive summary condenses it all into three lines.\n\n## Earnings and Calendar\nPost-earnings moves across the S&P 500 and the Nasdaq-100 with EPS against the estimate, the after-hours move and a line explaining why, plus a calendar of macro releases and earnings from the companies I follow.\n\n## My Portfolio and My Inbox\n\"Tu cartera hoy\" works out the session's position-weighted move and its impact in euros from my trades in Firestore. Claude filters each holding's and watched company's news for relevance, and summarises the last 24 hours of email by category without marking a single message as read.\n\n## Engineering\nPython on the standard library alone, Claude summaries batched and cached by URL, with a no-AI fallback whenever something fails. The email is table-based HTML built for Gmail: dark theme, a card per section, two columns that stack on a phone and a plain-text version, covered by more than 240 tests."
       },
       architecture: {
-        es: "Job: cron diario a las 10:15 (Europe/Madrid) en un VPS\nLenguaje: Python 3, solo biblioteca estándar\nMercados: Yahoo Finance (cotizaciones y RSS), Nasdaq, US Treasury\nAgenda: ForexFactory + EODHD\nSentimiento y cartera: Firestore (lector Node con firebase-admin)\nIA: Claude Code en modo headless (claude -p) para resúmenes, títulos y relevancia\nCorreo: bandeja leída con himalaya sin marcar nada como leído\nEnvío: Gmail SMTP, HTML con tablas + versión de texto\nTesting: unittest (240+ tests)",
-        en: "Job: daily cron at 10:15 (Europe/Madrid) on a VPS\nLanguage: Python 3, standard library only\nMarkets: Yahoo Finance (quotes and RSS), Nasdaq, US Treasury\nCalendar: ForexFactory + EODHD\nSentiment and portfolio: Firestore (Node reader with firebase-admin)\nAI: Claude Code in headless mode (claude -p) for summaries, titles and relevance\nInbox: read with himalaya without marking anything as read\nDelivery: Gmail SMTP, table-based HTML + plain-text version\nTesting: unittest (240+ tests)"
+        es: "Job: cron diario a las 09:00 (Europe/Madrid) en un VPS\nLenguaje: Python 3, solo biblioteca estándar\nMercados: Yahoo Finance (cotizaciones y RSS), Nasdaq, US Treasury\nAgenda: ForexFactory + EODHD\nSentimiento y cartera: Firestore (lector Node con firebase-admin)\nIA: Claude Code en modo headless (claude -p) para resúmenes, títulos y relevancia\nCorreo: bandeja leída con himalaya sin marcar nada como leído\nEnvío: Gmail SMTP, HTML con tablas + versión de texto\nTesting: unittest (240+ tests)",
+        en: "Job: daily cron at 09:00 (Europe/Madrid) on a VPS\nLanguage: Python 3, standard library only\nMarkets: Yahoo Finance (quotes and RSS), Nasdaq, US Treasury\nCalendar: ForexFactory + EODHD\nSentiment and portfolio: Firestore (Node reader with firebase-admin)\nAI: Claude Code in headless mode (claude -p) for summaries, titles and relevance\nInbox: read with himalaya without marking anything as read\nDelivery: Gmail SMTP, table-based HTML + plain-text version\nTesting: unittest (240+ tests)"
+      },
+      video: {
+        src: "/videos/briefing-mundial-promo-es.mp4",
+        poster: "projects/briefing-mundial-promo-poster.webp",
+        lang: "es",
+        width: 1280,
+        height: 720,
+        label: { es: "Vídeo de Briefing Mundial", en: "Briefing Mundial video (in Spanish)" }
       },
       screenshots: [
         "projects/briefing-mundial-markets.webp",
@@ -160,7 +200,7 @@ export const projects: Project[] = [
         "projects/briefing-mundial-sentiment.webp"
       ],
       keyHighlights: [
-        { es: "Llega solo cada mañana a las 10:15: un cron en un VPS, sin intervención", en: "Arrives on its own every morning at 10:15: a cron job on a VPS, hands-free" },
+        { es: "Llega solo cada mañana a las 09:00: un cron en un VPS, sin intervención", en: "Arrives on its own every morning at 09:00: a cron job on a VPS, hands-free" },
         { es: "Índices de Europa, EE. UU. y Asia, divisas, materias primas, bitcoin y bonos", en: "European, US and Asian indices, currencies, commodities, bitcoin and Treasuries" },
         { es: "Sectores y mejores y peores de las 503 empresas del S&P 500, con alertas fuera de umbral", en: "Sectors and best and worst of the S&P 500's 503 companies, with out-of-range alerts" },
         { es: "Movimientos tras resultados con BPA frente a estimación y el porqué de cada uno", en: "Post-earnings moves with EPS against the estimate and the why behind each one" },
@@ -176,8 +216,8 @@ export const projects: Project[] = [
     title: "Chart Analyzer",
     subtitle: { es: "Inteligencia de Mercado en Tiempo Real", en: "Real-time Market Intelligence" },
     description: {
-      es: "Plataforma full-stack de análisis financiero con dos agentes IA: uno rastrea en tiempo real las noticias de cualquier ticker y otro lee gráficos de velas para detectar patrones, soportes y resistencias. Eliges el proveedor en cada función (Gemini, Perplexity, Claude u OpenAI) con tu propia API key.",
-      en: "Full-stack financial analysis platform with two AI agents: one tracks real-time news for any ticker and the other reads candlestick charts to spot patterns, support and resistance. You pick the provider for each feature (Gemini, Perplexity, Claude or OpenAI) with your own API key."
+      es: "Plataforma de análisis técnico de acciones cotizadas con agentes IA: uno rastrea en tiempo real las noticias de cualquier ticker y otro lee gráficos de velas para detectar patrones, soportes y resistencias. Eliges el proveedor con tu propia API key. Proyecto presentado en la primera edición de AI Expert de DevExpert a finales de 2025.",
+      en: "Technical analysis platform for listed stocks with AI agents: one tracks real-time news for any ticker and the other reads candlestick charts to spot patterns, support and resistance. You pick the provider with your own API key. Project presented in the first edition of DevExpert's AI Expert course in late 2025."
     },
     features: [
       { es: "Noticias IA en Tiempo Real", en: "Real-time News AI" },
@@ -190,8 +230,8 @@ export const projects: Project[] = [
     links: { github: "https://github.com/AlvaroQ/chart-analyzer-and-stock-news", demo: "https://chart-analyzer-and-stock-news.vercel.app/", course: "https://devexpert.io/cursos/expert/ai/proyectos#projectia" },
     caseStudy: {
       longDescription: {
-        es: "Como inversor activo, necesitaba una herramienta que combinara análisis técnico con contexto de noticias en tiempo real. Este proyecto orquesta dos agentes IA, y cada usuario elige qué modelo potencia cada uno con su propia clave.",
-        en: "As an active investor, I needed a tool that combined technical analysis with real-time news context. This project orchestrates two AI agents, and each user chooses which model powers each one with their own key."
+        es: "Como inversor activo, necesitaba una herramienta que combinara análisis técnico con contexto de noticias en tiempo real. Este proyecto orquesta dos agentes IA, y cada usuario elige qué modelo potencia cada uno con su propia clave.\n\nProyecto presentado en la primera edición de AI Expert de DevExpert a finales de 2025: [Curso AI Expert · DevExpert](https://devexpert.io/cursos/expert/ai/proyectos#projectia).",
+        en: "As an active investor, I needed a tool that combined technical analysis with real-time news context. This project orchestrates two AI agents, and each user chooses which model powers each one with their own key.\n\nProject presented in the first edition of DevExpert's AI Expert course in late 2025: [AI Expert course · DevExpert](https://devexpert.io/cursos/expert/ai/proyectos#projectia)."
       },
       architecture: {
         es: "Frontend: Next.js 16 App Router + React 19 + Tailwind CSS 4\nNews Agent: Perplexity sonar-pro, Claude u OpenAI (búsqueda web)\nChart Agent: Gemini 2.0 Flash, Claude u OpenAI (visión)\nClaves: BYOK en el navegador con un registro de proveedores\nDespliegue: Vercel",

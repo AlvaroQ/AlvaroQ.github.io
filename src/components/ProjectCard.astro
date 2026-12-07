@@ -110,7 +110,8 @@ const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'yo
           {strings.viewOnGithub}<span class="sr-only">: {project.title}</span>
         </a>
       )}
-      {project.status === 'live' && (
+      {/* "Try it" opens the site chat, which is the RAG Chatbot itself: no other project can be tried there. */}
+      {project.slug === 'rag-chatbot' && (
         <button
           type="button"
           class="card-action link-grow open-chat-btn text-(--accent)"

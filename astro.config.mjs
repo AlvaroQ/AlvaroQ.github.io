@@ -20,6 +20,7 @@ export default defineConfig({
         "default-src 'none'",
         "img-src 'self'",
         "font-src 'self'",
+        "media-src 'self'",
         `connect-src ${new URL(CHAT_API_URL).origin}`,
         "base-uri 'none'",
         "object-src 'none'",

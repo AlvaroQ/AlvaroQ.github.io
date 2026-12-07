@@ -79,3 +79,6 @@ pnpm-debug.log*
 # Raw image sources (originals, never published)
 # ============================================
 assets-raw/
+
+# Self-hosted case videos (the global gitignore excludes *.mp4)
+!public/videos/*.mp4
