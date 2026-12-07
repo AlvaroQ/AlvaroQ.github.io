@@ -95,7 +95,7 @@ test('no source maps or .DS_Store in dist', () => {
   assert.deepEqual(stray, []);
 });
 
-const PROJECTS = 10;
+const PROJECTS = 11;
 
 // Widgets are Astro components (P5a): native dialogs, case studies rendered at build time.
 for (const [lang, root] of Object.entries(dom)) {
@@ -158,6 +158,8 @@ for (const [lang, root] of Object.entries(dom)) {
     }
     assert.deepEqual(csp['connect-src'], [CHAT_ORIGIN]);
     for (const d of ['base-uri', 'object-src', 'form-action']) assert.deepEqual(csp[d], ["'none'"], d);
+    // Self-hosted case videos only (the invirtiendo promo); no third-party players.
+    assert.deepEqual(csp['media-src'], ["'self'"]);
     assert.ok('upgrade-insecure-requests' in csp);
   });
 
@@ -255,10 +257,9 @@ for (const [lang, root] of Object.entries(dom)) {
     for (const link of root.querySelectorAll('#main-nav a')) assert.doesNotMatch(link.textContent.trim(), /^\d/);
   });
 
-  test(`${lang}: acta-minutes opens the list and invirtiendo.site replaces Cartera Investing`, () => {
+  test(`${lang}: acta-minutes opens the list and invirtiendo replaces Cartera Investing`, () => {
     const titles = root.querySelectorAll('article.card h3 button').map((b) => b.textContent.trim());
-    assert.deepEqual(titles.slice(0, 6), ['acta-minutes', 'invirtiendo.site', 'Briefing Mundial', 'Chart Analyzer', 'Adivina Perro', 'RAG Chatbot']);
-    assert.ok(titles.includes('invirtiendo.site'));
+    assert.deepEqual(titles.slice(0, 6), ['acta-minutes', 'invirtiendo', 'Briefing Mundial', 'Chart Analyzer', 'Adivina Perro', 'RAG Chatbot']);
     assert.ok(!html[lang].includes('Cartera Investing'), 'old project name still on the page');
     const first = root.querySelector('article.card .label-ui span').textContent.replace(/\s+/g, ' ').trim();
     assert.match(first, new RegExp(`01 / ${PROJECTS}$`));
@@ -274,6 +275,14 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.ok(chart.toString().includes('href="https://chart-analyzer-and-stock-news.vercel.app/"'), 'new demo URL missing');
     assert.ok(chart.toString().includes('href="https://github.com/AlvaroQ/chart-analyzer-and-stock-news"'), 'GitHub link missing');
     assert.ok(!html[lang].includes('project-ia-three.vercel.app'), 'old demo URL still on the page');
+  });
+
+  test(`${lang}: only the RAG Chatbot card offers to try it, because it opens the site chat`, () => {
+    const cards = root.querySelectorAll('article.card');
+    const withChat = cards.filter((c) => c.querySelector('[data-action="open-chat"]')).map((c) => c.querySelector('h3 button').textContent.trim());
+    assert.deepEqual(withChat, ['RAG Chatbot']);
+    const chart = cards.find((c) => c.querySelector('h3 button')?.textContent.trim() === 'Chart Analyzer');
+    assert.doesNotMatch(chart.querySelector('.card-action, .more')?.parentNode.textContent ?? '', lang === 'es' ? /Pruébalo/ : /Try it/);
   });
 
   test(`${lang}: the first five projects are featured rows and the sixth opens the compact grid`, () => {
@@ -308,9 +317,16 @@ for (const [lang, root] of Object.entries(dom)) {
     const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
     for (const card of root.querySelectorAll('article.card')) {
       const slug = card.querySelector('[data-open-case]').getAttribute('data-open-case');
-      if (['lotto-scan', 'web-scraper-pro', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site'].includes(slug)) continue;
+      if (['lotto-scan', 'web-scraper-pro', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site', 'nfc-document-reader'].includes(slug)) continue;
       assert.equal(stem(card.querySelector('.media img')), stem(root.querySelector(`template[data-case="${slug}"] .case-shot img`)), slug);
     }
+  });
+
+  test(`${lang}: nfc-document-reader card uses its reading cover while the case keeps the app screenshot`, () => {
+    const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
+    const card = root.querySelector('[data-open-case="nfc-document-reader"]').closest('article.card');
+    assert.equal(stem(card.querySelector('.media img')), 'nfc-document-reader-card');
+    assert.equal(stem(root.querySelector('template[data-case="nfc-document-reader"] .case-shot img')), 'nfc-document-reader-1-bring-close');
   });
 
   const promos = { 'acta-minutes': 'acta-minutes', 'invirtiendo-site': 'invirtiendo-site', 'briefing-mundial': 'briefing-mundial-markets',
@@ -450,20 +466,50 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
-// invirtiendo.site case: the market monitor opens the case (first shot), then the rest,
+// invirtiendo case: the market monitor opens the case (first shot), then the rest,
 // and the tech stack in the left column of the case.
 const INVIRTIENDO_SHOTS = ['invirtiendo-site', 'market-breadth-investing', 'signals-investing', 'sector-stats-investing', 'smart-money-investing'];
 // The portfolio screenshots showed real money: they must not be published at all.
-test('invirtiendo.site portfolio screenshots with real money are not published', () => {
+test('invirtiendo portfolio screenshots with real money are not published', () => {
   const stray = walk(dist).filter((f) => /(sesion|cartera)-investing/.test(f));
   assert.deepEqual(stray, []);
 });
 for (const [lang, root] of Object.entries(dom)) {
-  test(`${lang}: invirtiendo.site case screenshots in the requested order`, () => {
+  test(`${lang}: invirtiendo case screenshots in the requested order`, () => {
     const shots = root
       .querySelectorAll('template[data-case="invirtiendo-site"] .case-shot img')
       .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
     assert.deepEqual(shots, INVIRTIENDO_SHOTS);
+  });
+
+  test(`${lang}: the invirtiendo case opens with its self-hosted promo video, loaded only on play`, () => {
+    const tpl = root.querySelector('template[data-case="invirtiendo-site"]');
+    const videos = tpl.querySelectorAll('video');
+    assert.equal(videos.length, 1);
+    const video = videos[0];
+    assert.ok(tpl.querySelector('.case-main').firstElementChild.querySelector('video'), 'the video is not the first block of the case');
+    for (const attr of ['controls', 'playsinline']) assert.ok(video.hasAttribute(attr), `${attr} missing`);
+    assert.equal(video.getAttribute('preload'), 'none');
+    assert.equal(video.hasAttribute('autoplay'), false);
+    assert.equal(video.getAttribute('lang'), 'es');
+    assert.deepEqual([video.getAttribute('width'), video.getAttribute('height')], ['1280', '720']);
+    assert.match(video.getAttribute('aria-label'), lang === 'es' ? /^Vídeo de invirtiendo$/ : /^invirtiendo video \(in Spanish\)$/);
+    const poster = video.getAttribute('poster');
+    // The poster is the video's closing frame, not a copy of the first screenshot.
+    assert.match(poster, /^\/_astro\/invirtiendo-promo-poster\.[\w-]+\.webp$/);
+    assert.ok(existsSync(dist + poster.slice(1)), `poster not emitted: ${poster}`);
+    const sources = video.querySelectorAll('source');
+    assert.deepEqual(sources.map((s) => [s.getAttribute('src'), s.getAttribute('type')]), [['/videos/invirtiendo-promo-es.mp4', 'video/mp4']]);
+    assert.ok(existsSync(`${dist}videos/invirtiendo-promo-es.mp4`), 'video file not in dist');
+    // Only invirtiendo, acta-minutes, briefing-mundial and nfc-document-reader carry a video.
+    assert.equal(root.querySelectorAll('template[data-case] video').length, 4);
+  });
+
+  test(`${lang}: the invirtiendo case has no demo button and never shows the .site domain`, () => {
+    const tpl = root.querySelector('template[data-case="invirtiendo-site"]');
+    assert.equal(tpl.toString().includes('invirtiendo.site'), false);
+    assert.equal(tpl.querySelectorAll('a.btn').length, 0);
+    assert.doesNotMatch(tpl.toString(), new RegExp(lang === 'es' ? 'Abrir demo' : 'Open demo'));
   });
 
   test(`${lang}: Chart Analyzer case adds the Claude analysis screenshot after the cover`, () => {
@@ -473,11 +519,63 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.deepEqual(shots, ['chart-analyzer-and-stock-news', 'chart-analyzer-claude-analysis']);
   });
 
+  test(`${lang}: Chart Analyzer case text says where it was presented, with an inline course link`, () => {
+    const tpl = root.querySelector('template[data-case="chart-analyzer"]');
+    const link = tpl.querySelectorAll('.case-main p a').find((a) => a.getAttribute('href') === 'https://devexpert.io/cursos/expert/ai/proyectos#projectia');
+    assert.ok(link, 'inline course link missing');
+    assert.equal(link.textContent, lang === 'es' ? 'Curso AI Expert · DevExpert' : 'AI Expert course · DevExpert');
+    assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+    assert.equal(link.getAttribute('target'), '_blank');
+    // The markdown syntax never leaks into the page.
+    assert.doesNotMatch(tpl.toString(), /\]\(https:/);
+  });
+
   test(`${lang}: Chart Analyzer case links to the DevExpert AI Expert course projects`, () => {
     const link = root.querySelectorAll('template[data-case="chart-analyzer"] a').find((a) => a.getAttribute('href') === 'https://devexpert.io/cursos/expert/ai/proyectos#projectia');
     assert.ok(link, 'course link missing');
     assert.match(link.textContent, /DevExpert/);
     assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+  });
+
+  test(`${lang}: the briefing-mundial case opens with its self-hosted promo video, loaded only on play`, () => {
+    const tpl = root.querySelector('template[data-case="briefing-mundial"]');
+    const videos = tpl.querySelectorAll('video');
+    assert.equal(videos.length, 1);
+    const video = videos[0];
+    assert.ok(tpl.querySelector('.case-main').firstElementChild.querySelector('video'), 'the video is not the first block of the case');
+    for (const attr of ['controls', 'playsinline']) assert.ok(video.hasAttribute(attr), `${attr} missing`);
+    assert.equal(video.getAttribute('preload'), 'none');
+    assert.equal(video.hasAttribute('autoplay'), false);
+    assert.equal(video.getAttribute('lang'), 'es');
+    assert.deepEqual([video.getAttribute('width'), video.getAttribute('height')], ['1280', '720']);
+    assert.match(video.getAttribute('aria-label'), lang === 'es' ? /^Vídeo de Briefing Mundial$/ : /^Briefing Mundial video \(in Spanish\)$/);
+    const poster = video.getAttribute('poster');
+    // The poster is the video's closing frame.
+    assert.match(poster, /^\/_astro\/briefing-mundial-promo-poster\.[\w-]+\.webp$/);
+    assert.ok(existsSync(dist + poster.slice(1)), `poster not emitted: ${poster}`);
+    const sources = video.querySelectorAll('source');
+    assert.deepEqual(sources.map((s) => [s.getAttribute('src'), s.getAttribute('type')]), [['/videos/briefing-mundial-promo-es.mp4', 'video/mp4']]);
+    assert.ok(existsSync(`${dist}videos/briefing-mundial-promo-es.mp4`), 'video file not in dist');
+  });
+
+  test(`${lang}: the acta-minutes case opens with its self-hosted promo video, loaded only on play`, () => {
+    const tpl = root.querySelector('template[data-case="acta-minutes"]');
+    const videos = tpl.querySelectorAll('video');
+    assert.equal(videos.length, 1);
+    const video = videos[0];
+    assert.ok(tpl.querySelector('.case-main').firstElementChild.querySelector('video'), 'the video is not the first block of the case');
+    for (const attr of ['controls', 'playsinline']) assert.ok(video.hasAttribute(attr), `${attr} missing`);
+    assert.equal(video.getAttribute('preload'), 'none');
+    assert.equal(video.hasAttribute('autoplay'), false);
+    assert.equal(video.getAttribute('lang'), 'es');
+    assert.deepEqual([video.getAttribute('width'), video.getAttribute('height')], ['1280', '720']);
+    assert.match(video.getAttribute('aria-label'), lang === 'es' ? /^Vídeo de acta-minutes$/ : /^acta-minutes video \(in Spanish\)$/);
+    const poster = video.getAttribute('poster');
+    assert.match(poster, /^\/_astro\/acta-minutes-promo-poster\.[\w-]+\.webp$/);
+    assert.ok(existsSync(dist + poster.slice(1)), `poster not emitted: ${poster}`);
+    const sources = video.querySelectorAll('source');
+    assert.deepEqual(sources.map((s) => [s.getAttribute('src'), s.getAttribute('type')]), [['/videos/acta-minutes-promo-es.mp4', 'video/mp4']]);
+    assert.ok(existsSync(`${dist}videos/acta-minutes-promo-es.mp4`), 'video file not in dist');
   });
 
   test(`${lang}: acta-minutes case links to its GitHub repository`, () => {
@@ -487,7 +585,7 @@ for (const [lang, root] of Object.entries(dom)) {
     const shots = root
       .querySelectorAll('template[data-case="acta-minutes"] .case-shot img')
       .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
-    assert.deepEqual(shots, ['acta-minutes', 'acta-minutes-menu-settings']);
+    assert.deepEqual(shots, ['acta-minutes', 'acta-minutes-translation', 'acta-minutes-menu-settings']);
   });
 
   test(`${lang}: Lotto Scan case opens with the side-by-side phones cover`, () => {
@@ -583,18 +681,16 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.equal(list.getAttribute('aria-label'), lang === 'es' ? 'Disponibilidad' : 'Availability');
     assert.deepEqual(list.querySelectorAll('li').map((li) => li.textContent.trim()),
       lang === 'es'
-        ? ['Abierto a Senior/Staff', 'Madrid · remoto o híbrido', 'AI Engineer / Mobile']
-        : ['Open to Senior/Staff', 'Madrid · remote or hybrid', 'AI Engineer / Mobile']);
+        ? ['Abierto a Senior/Staff', 'Madrid', 'AI Engineer / Mobile']
+        : ['Open to Senior/Staff', 'Madrid', 'AI Engineer / Mobile']);
     const dot = list.querySelector('li .status-dot');
     assert.ok(dot, 'the first chip has no status dot');
     assert.equal(dot.getAttribute('aria-hidden'), 'true');
   });
 
-  test(`${lang}: the contact availability line ends with a prefilled email CTA`, () => {
+  test(`${lang}: the contact lead is followed by a prefilled email CTA, with no availability line`, () => {
     const contactSection = root.querySelector('#contact');
-    const line = contactSection.querySelector('.availability-line');
-    assert.ok(line, 'no availability line in contact');
-    assert.equal(line.querySelectorAll('span.whitespace-nowrap').length, 4);
+    assert.equal(contactSection.querySelector('.availability-line'), null);
     const cta = contactSection.querySelector('a.contact-cta');
     assert.ok(cta, 'no contact CTA');
     assert.ok(cta.classList.contains('btn-solid'));
@@ -619,9 +715,9 @@ for (const [lang, root] of Object.entries(dom)) {
       lang === 'es' ? 'agentes IA · Kotlin · KMP · Swift · CI/CD' : 'AI agents · Kotlin · KMP · Swift · CI/CD');
   });
 
-  test(`${lang}: only RAG, YouTube and Lotto use their screenshots as the ripple obstacle without a background plate`, () => {
+  test(`${lang}: only RAG, YouTube, Lotto and NFC use their images as the ripple obstacle without a background plate`, () => {
     const cards = root.querySelectorAll('article.card');
-    const imageOnlySlugs = ['rag-chatbot', 'youtube-downloader', 'lotto-scan'];
+    const imageOnlySlugs = ['rag-chatbot', 'youtube-downloader', 'lotto-scan', 'nfc-document-reader'];
     for (const slug of imageOnlySlugs) {
       const card = cards.find((card) => card.querySelector(`[data-open-case="${slug}"]`));
       assert.ok(card, `${slug} card missing`);
@@ -630,7 +726,7 @@ for (const [lang, root] of Object.entries(dom)) {
       assert.equal(media.getAttribute('data-ripple-image-only'), 'true', slug);
       assert.ok(!media.classList.contains('bg-(--paper-2)'), `${slug} has a background plate`);
     }
-    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, 3);
+    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, 4);
     for (const card of cards.filter((card) => !imageOnlySlugs.includes(card.querySelector('[data-open-case]').getAttribute('data-open-case')))) {
       assert.ok(!card.querySelector('.media').hasAttribute('data-ripple-image-only'));
     }

@@ -7,7 +7,7 @@ export const es = {
   skipLink: "Saltar al contenido",
   portraitAlt: "Álvaro Quintana, AI Engineer con base mobile, en Madrid",
   ogImageAlt: "Álvaro Quintana en tinta sobre papel oscuro: AI Engineer con base mobile, en Madrid",
-  location: "Madrid, España (remoto o híbrido)",
+  location: "Madrid, España",
 
   // Header (ink signature hero)
   name: "Álvaro Quintana",
@@ -26,7 +26,7 @@ export const es = {
   linkedIn: "LinkedIn",
   github: "GitHub",
   bioP1: `AI Engineer con base mobile y más de <strong>${YEARS_IN_TECH} años</strong> construyendo productos digitales de principio a fin — desde aplicaciones nativas (Android, iOS) hasta plataformas web y pipelines de CI/CD. Dominio profundo del ecosistema <strong>Kotlin</strong>: Jetpack Compose, Compose Multiplatform y <strong>KMP</strong> para compartir lógica de negocio entre Android, iOS, web y desktop. Diseño arquitecturas escalables y seguras, con código limpio que se mantiene a largo plazo, e implemento soluciones biométricas, encriptación y protocolos de autenticación. Mi experiencia práctica en <strong>IDaaS</strong> me da una perspectiva única sobre seguridad, privacidad y cumplimiento normativo.`,
-  bioP2: 'Hoy soy <strong>App Development Lead en B-FY</strong>, una plataforma IDaaS passwordless contra la suplantación de identidad, donde llevo los SDKs y las apps de Android, iOS y desktop con KMP. Allí monté un flujo dirigido por agentes de IA que planifica, implementa y verifica: tests E2E con Appium en dispositivo físico (happy path y KO, del enrollment a las operaciones), análisis de seguridad del APK, releases firmadas de Android e iOS y documentación en Jira con capturas y evidencias. Un proceso que podía llevar semanas se completa en <strong>poco más de media hora</strong>.',
+  bioP2: 'Hoy soy <strong>App Development Lead en B-FY</strong>, una plataforma IDaaS passwordless contra la suplantación de identidad, donde llevo los SDKs y las apps de Android, iOS y desktop con KMP. Allí monté un flujo dirigido por agentes de IA que planifica, implementa y verifica: tests E2E con Appium en dispositivo físico, análisis de seguridad del APK, releases firmadas de Android e iOS y documentación en Jira con capturas y evidencias. Un proceso que podía llevar semanas se completa en <strong>poco más de media hora</strong>.',
   bioP3: `Mi foco actual: <strong>Orquestación de Agentes IA</strong> con gestión de Skills, LangChain, MCP... Construyo sistemas inteligentes que integran IA en flujos de trabajo reales — desde asistentes de código hasta pipelines de datos automatizados. Actualmente comparo Orca y HERDR para optimizar mis flujos de trabajo multientorno entre móvil, Mac y PC, combinando distintos orquestadores con distintos modelos para cubrir el flujo completo: lluvia de ideas, contraste de datos entre agentes, planificación, implementación y verificación, con un <strong>sistema de aprendizaje continuo</strong> que guarda en memoria los puntos de fallo para no repetirlos. El ser humano es el único animal que tropieza dos veces con la misma piedra; intento que mis agentes no lo hagan. ¿Es algo que repetimos a menudo? Montamos un pipeline: ¿en la nube o en el edge? Pongamos el foco en el producto. Mejorando día a día en esta revolución.`,
 
   platformsNum: "4",
@@ -94,21 +94,18 @@ export const es = {
 
   // Contact
   connect: "Contacto",
-  contactLead: "Vivo en Madrid y trabajo en remoto o en híbrido. Escríbeme.",
+  contactLead: "Vivo en Madrid, ¿hablamos?",
   whoami: "$ whoami",
   whoamiResult: "alvaro_quintana",
   catContact: "$ cat contacto.txt",
   emailLabel: "Email: ",
   locationLabel: "Ubicación: ",
   catLinks: "$ cat enlaces.txt",
-  // Availability: full segments for the contact line, short ones for the hero chips
+  // Availability: the hero chips
   availabilityLabel: "Disponibilidad",
-  availableRole: "Abierto a roles Senior/Staff",
   availableRoleShort: "Abierto a Senior/Staff",
-  availableWhere: "Remoto o híbrido en Madrid",
-  availableWhereShort: "Madrid · remoto o híbrido",
+  availableWhereShort: "Madrid",
   availableTrack: "AI Engineer / Mobile",
-  availableLangs: "Español e inglés",
   // Theme/Language
   lightMode: "Claro",
   darkMode: "Oscuro",

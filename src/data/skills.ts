@@ -22,7 +22,7 @@ export const skillCategories: SkillCategory[] = [
       { name: "Jetpack Compose", years: 5, depth: 'core' },
       { name: "KMP", years: 4, depth: 'core' },
       { name: "Android SDK", years: 13, depth: 'core' },
-      { name: "iOS / Swift", years: 5, depth: 'familiar' },
+      { name: "iOS / Swift", years: 5, depth: 'solid' },
       { name: "Flutter", years: 3, depth: 'familiar' },
       { name: "Xamarin", years: 3, depth: 'familiar' }
     ]

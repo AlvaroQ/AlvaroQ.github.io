@@ -46,11 +46,12 @@ const cardCovers: Record<string, string> = {
   'adivina-perro': 'projects/adivina-perro-promo.webp',
   'lotto-scan': 'projects/lotto-scan-card.webp',
   'web-scraper-pro': 'projects/scrapper-pro-card.webp',
+  'nfc-document-reader': 'projects/nfc-document-reader-card.webp',
 };
 const coverKey = cardCovers[project.slug] ?? keys[0];
 const cover = coverKey ? await mediaFor(coverKey, LAYOUT[variant]) : null;
 const number = String(index + 1).padStart(2, '0');
-const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'youtube-downloader' || project.slug === 'lotto-scan';
+const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'youtube-downloader' || project.slug === 'lotto-scan' || project.slug === 'nfc-document-reader';
 ---
 
 <article
@@ -58,7 +59,7 @@ const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'yo
 >
   <!-- Contained images sit on the card itself (no plate), so short screenshots do not show an empty box -->
   <div
-    class:list={['media relative overflow-hidden', cover?.fit === 'contain' ? 'media-contain' : project.slug !== 'youtube-downloader' && project.slug !== 'lotto-scan' && 'bg-(--paper-2)']}
+    class:list={['media relative overflow-hidden', cover?.fit === 'contain' ? 'media-contain' : project.slug !== 'youtube-downloader' && project.slug !== 'lotto-scan' && project.slug !== 'nfc-document-reader' && 'bg-(--paper-2)']}
     data-ripple-image-only={imageOnlyObstacle ? 'true' : undefined}
   >
     {cover ? (
@@ -110,7 +111,8 @@ const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'yo
           {strings.viewOnGithub}<span class="sr-only">: {project.title}</span>
         </a>
       )}
-      {project.status === 'live' && (
+      {/* "Try it" opens the site chat, which is the RAG Chatbot itself: no other project can be tried there. */}
+      {project.slug === 'rag-chatbot' && (
         <button
           type="button"
           class="card-action link-grow open-chat-btn text-(--accent)"
