@@ -715,9 +715,9 @@ for (const [lang, root] of Object.entries(dom)) {
       lang === 'es' ? 'agentes IA · Kotlin · KMP · Swift · CI/CD' : 'AI agents · Kotlin · KMP · Swift · CI/CD');
   });
 
-  test(`${lang}: only RAG, YouTube and Lotto use their screenshots as the ripple obstacle without a background plate`, () => {
+  test(`${lang}: only RAG, YouTube, Lotto and NFC use their images as the ripple obstacle without a background plate`, () => {
     const cards = root.querySelectorAll('article.card');
-    const imageOnlySlugs = ['rag-chatbot', 'youtube-downloader', 'lotto-scan'];
+    const imageOnlySlugs = ['rag-chatbot', 'youtube-downloader', 'lotto-scan', 'nfc-document-reader'];
     for (const slug of imageOnlySlugs) {
       const card = cards.find((card) => card.querySelector(`[data-open-case="${slug}"]`));
       assert.ok(card, `${slug} card missing`);
@@ -726,7 +726,7 @@ for (const [lang, root] of Object.entries(dom)) {
       assert.equal(media.getAttribute('data-ripple-image-only'), 'true', slug);
       assert.ok(!media.classList.contains('bg-(--paper-2)'), `${slug} has a background plate`);
     }
-    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, 3);
+    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, 4);
     for (const card of cards.filter((card) => !imageOnlySlugs.includes(card.querySelector('[data-open-case]').getAttribute('data-open-case')))) {
       assert.ok(!card.querySelector('.media').hasAttribute('data-ripple-image-only'));
     }

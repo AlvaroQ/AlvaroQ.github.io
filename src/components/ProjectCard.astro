@@ -51,7 +51,7 @@ const cardCovers: Record<string, string> = {
 const coverKey = cardCovers[project.slug] ?? keys[0];
 const cover = coverKey ? await mediaFor(coverKey, LAYOUT[variant]) : null;
 const number = String(index + 1).padStart(2, '0');
-const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'youtube-downloader' || project.slug === 'lotto-scan';
+const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'youtube-downloader' || project.slug === 'lotto-scan' || project.slug === 'nfc-document-reader';
 ---
 
 <article
@@ -59,7 +59,7 @@ const imageOnlyObstacle = project.slug === 'rag-chatbot' || project.slug === 'yo
 >
   <!-- Contained images sit on the card itself (no plate), so short screenshots do not show an empty box -->
   <div
-    class:list={['media relative overflow-hidden', cover?.fit === 'contain' ? 'media-contain' : project.slug !== 'youtube-downloader' && project.slug !== 'lotto-scan' && 'bg-(--paper-2)']}
+    class:list={['media relative overflow-hidden', cover?.fit === 'contain' ? 'media-contain' : project.slug !== 'youtube-downloader' && project.slug !== 'lotto-scan' && project.slug !== 'nfc-document-reader' && 'bg-(--paper-2)']}
     data-ripple-image-only={imageOnlyObstacle ? 'true' : undefined}
   >
     {cover ? (
