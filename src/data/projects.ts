@@ -291,7 +291,7 @@ export const projects: Project[] = [
       ],
     }
   },
-  // Compact grid, row 1: RAG Chatbot, Translation & Voice AI, Web Scraper Pro
+  // Compact grid, row 1: RAG Chatbot, NFC Document Reader, Translation & Voice AI
   {
     slug: "rag-chatbot",
     title: "RAG Chatbot",
@@ -330,6 +330,53 @@ export const projects: Project[] = [
     }
   },
   {
+    slug: "nfc-document-reader",
+    title: "NFC Document Reader",
+    subtitle: { es: "Lectura NFC de pasaportes", en: "NFC passport reading" },
+    description: {
+      es: "Librería Kotlin Multiplatform que lee por NFC el chip de pasaportes y DNI electrónicos (ICAO 9303) en Android e iOS, y informa por separado de qué pudo verificar del documento: lo que no se comprobó nunca aparece como aprobado.",
+      en: "A Kotlin Multiplatform library that reads the chip of electronic passports and ID cards (ICAO 9303) over NFC on Android and iOS, and reports separately what it could verify about the document: what was not checked is never shown as passed."
+    },
+    features: [
+      { es: "Android e iOS, una API", en: "Android and iOS, One API" },
+      { es: "Cuatro Comprobaciones Separadas", en: "Four Separate Checks" },
+      { es: "Privado por Defecto", en: "Private by Default" },
+      { es: "Dos Motores: gmrtd y JMRTD", en: "Two Engines: gmrtd and JMRTD" }
+    ],
+    techStack: ["Kotlin Multiplatform", "Swift", "Go", "Compose Multiplatform", "NFC", "ICAO 9303"],
+    links: { github: "https://github.com/AlvaroQ/nfc-document-reader" },
+    caseStudy: {
+      longDescription: {
+        es: "nfc-document-reader abre el chip de un documento de viaje con la clave impresa en su zona MRZ (o con el CAN de seis dígitos), lee los datos y la foto, y devuelve un resultado por cada comprobación en lugar de un único «válido».\n\n## Resultados Honestos\nCuatro comprobaciones independientes: `dataGroupHashes` (cada fichero leído coincide con el hash del objeto de seguridad), `sodSignature` (ese objeto está firmado por el certificado que lleva), `trustChain` (el certificado lo emitió un ancla de confianza que aporta la app) y `chipAuthenticity` (el chip guarda la clave privada del documento: no es una copia). Una comprobación que no pudo ejecutarse es `NOT_AVAILABLE`, nunca `PASSED`, e `isAuthentic()` solo es `true` cuando pasan las cuatro.\n\n## Dos Motores, una API\nEl mismo modelo Kotlin en Android e iOS, con una capa Swift encima. Debajo eliges motor: gmrtd (Go, Android e iOS, MIT) o JMRTD (Java, solo Android, LGPL); el código de la app no cambia. El transporte es IsoDep en Android y Core NFC en iOS.\n\n## Privado por Defecto\nNada se registra, guarda ni envía. Un toque es un intento y una clave rechazada no se vuelve a presentar, para no bloquear el chip. Solo cruzan la radio los grupos de datos pedidos, más DG14 y DG15.\n\n## Probado contra un Chip Hostil\nUn chip simulado con criptografía real cubre lo que un pasaporte real no puede: resultados parciales, firmas rotas o chips clonados. La app de demostración en Compose Multiplatform escanea la MRZ con la cámara y enseña cada comprobación con su protocolo.",
+        en: "nfc-document-reader opens a travel document's chip with the key printed in its MRZ (or with the six-digit CAN), reads the data and the face image, and returns one result per check instead of a single \"valid\".\n\n## Honest Results\nFour independent checks: `dataGroupHashes` (every file read matches the hash in the security object), `sodSignature` (that object is signed by the certificate it carries), `trustChain` (the certificate was issued by a trust anchor the app supplies) and `chipAuthenticity` (the chip holds the document's private key: it is not a copy). A check that could not run is `NOT_AVAILABLE`, never `PASSED`, and `isAuthentic()` is `true` only when all four passed.\n\n## Two Engines, One API\nThe same Kotlin model on Android and iOS, with a Swift layer on top. Underneath you pick an engine: gmrtd (Go, Android and iOS, MIT) or JMRTD (Java, Android only, LGPL); the app code stays the same. Transport is IsoDep on Android and Core NFC on iOS.\n\n## Private by Default\nNothing is logged, stored or sent. One tap is one attempt and a rejected key is never presented again, so the chip does not lock. Only the data groups asked for cross the radio, plus DG14 and DG15.\n\n## Tested Against a Hostile Chip\nA simulated chip with real cryptography covers what one real passport cannot: partial results, broken signatures or cloned chips. The Compose Multiplatform demo app scans the MRZ with the camera and shows each check with its protocol."
+      },
+      architecture: {
+        es: "Librería: Kotlin Multiplatform (core + un motor)\nMotores: gmrtd (Go · Android + iOS · MIT) o JMRTD (Java · Android · LGPL)\nTransporte: IsoDep (Android) / Core NFC (iOS)\nAcceso: PACE, o BAC si el chip no ofrece PACE\nLectura: EF.SOD, DG1 (MRZ), DG2 (foto), DG14 y DG15\niOS: capa Swift + XCFramework (Swift Package Manager)\nApp demo: Compose Multiplatform con escaneo de la MRZ por cámara\nTests: chip simulado con criptografía real (./gradlew check)\nLicencia: Apache-2.0",
+        en: "Library: Kotlin Multiplatform (core + one engine)\nEngines: gmrtd (Go · Android + iOS · MIT) or JMRTD (Java · Android · LGPL)\nTransport: IsoDep (Android) / Core NFC (iOS)\nAccess: PACE, or BAC when the chip offers no PACE\nReading: EF.SOD, DG1 (MRZ), DG2 (face), DG14 and DG15\niOS: Swift layer + XCFramework (Swift Package Manager)\nDemo app: Compose Multiplatform with camera MRZ scanning\nTests: simulated chip with real cryptography (./gradlew check)\nLicence: Apache-2.0"
+      },
+      video: {
+        src: "/videos/nfc-document-reader-tech-en.mp4",
+        poster: "projects/nfc-document-reader-promo-poster.webp",
+        lang: "en",
+        width: 1280,
+        height: 720,
+        label: { es: "Vídeo técnico de NFC Document Reader (en inglés)", en: "NFC Document Reader technical video" }
+      },
+      screenshots: [
+        "projects/nfc-document-reader-1-scan.webp",
+        "projects/nfc-document-reader-4-honest.webp"
+      ],
+      keyHighlights: [
+        { es: "Un resultado por comprobación: lo no comprobado es NOT_AVAILABLE, nunca PASSED", en: "One result per check: what was not checked is NOT_AVAILABLE, never PASSED" },
+        { es: "Detecta chips copiados: chipAuthenticity comprueba que el chip guarda la clave privada", en: "Detects copied chips: chipAuthenticity checks the chip holds the private key" },
+        { es: "Misma API Kotlin en Android e iOS, con capa Swift", en: "Same Kotlin API on Android and iOS, with a Swift layer" },
+        { es: "Nada se registra, guarda ni envía; un toque, un intento", en: "Nothing logged, stored or sent; one tap, one attempt" },
+        { es: "Leído en un pasaporte español real en dos Android y un iPhone", en: "Read on a real Spanish passport on two Android phones and an iPhone" },
+        { es: "Chip simulado con criptografía real y comportamientos hostiles en CI", en: "Simulated chip with real cryptography and hostile behaviours in CI" }
+      ]
+    }
+  },
+  {
     slug: "translation-voice-ai",
     title: "Translation & Voice AI",
     subtitle: { es: "100% Procesamiento Local", en: "100% Local Processing" },
@@ -364,7 +411,8 @@ export const projects: Project[] = [
       ]
     }
   },
-    {
+  // Compact grid, row 2: Web Scraper Pro, Lotto Scan, YouTube Downloader
+  {
     slug: "web-scraper-pro",
     title: "Web Scraper Pro",
     subtitle: { es: "Scraper con Anti-Detección", en: "Scraper with Anti-Detection" },
@@ -398,7 +446,6 @@ export const projects: Project[] = [
       ]
     }
   },
-  // Compact grid, row 2: Lotto Scan, YouTube Downloader
   {
     slug: "lotto-scan",
     title: "Lotto Scan",

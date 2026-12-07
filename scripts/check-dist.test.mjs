@@ -95,7 +95,7 @@ test('no source maps or .DS_Store in dist', () => {
   assert.deepEqual(stray, []);
 });
 
-const PROJECTS = 10;
+const PROJECTS = 11;
 
 // Widgets are Astro components (P5a): native dialogs, case studies rendered at build time.
 for (const [lang, root] of Object.entries(dom)) {
@@ -317,9 +317,16 @@ for (const [lang, root] of Object.entries(dom)) {
     const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
     for (const card of root.querySelectorAll('article.card')) {
       const slug = card.querySelector('[data-open-case]').getAttribute('data-open-case');
-      if (['lotto-scan', 'web-scraper-pro', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site'].includes(slug)) continue;
+      if (['lotto-scan', 'web-scraper-pro', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site', 'nfc-document-reader'].includes(slug)) continue;
       assert.equal(stem(card.querySelector('.media img')), stem(root.querySelector(`template[data-case="${slug}"] .case-shot img`)), slug);
     }
+  });
+
+  test(`${lang}: nfc-document-reader card uses its video poster while the case keeps the scan screenshot`, () => {
+    const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
+    const card = root.querySelector('[data-open-case="nfc-document-reader"]').closest('article.card');
+    assert.equal(stem(card.querySelector('.media img')), 'nfc-document-reader-promo-poster');
+    assert.equal(stem(root.querySelector('template[data-case="nfc-document-reader"] .case-shot img')), 'nfc-document-reader-1-scan');
   });
 
   const promos = { 'acta-minutes': 'acta-minutes', 'invirtiendo-site': 'invirtiendo-site', 'briefing-mundial': 'briefing-mundial-markets',
@@ -494,8 +501,8 @@ for (const [lang, root] of Object.entries(dom)) {
     const sources = video.querySelectorAll('source');
     assert.deepEqual(sources.map((s) => [s.getAttribute('src'), s.getAttribute('type')]), [['/videos/invirtiendo-promo-es.mp4', 'video/mp4']]);
     assert.ok(existsSync(`${dist}videos/invirtiendo-promo-es.mp4`), 'video file not in dist');
-    // Only invirtiendo, acta-minutes and briefing-mundial carry a video.
-    assert.equal(root.querySelectorAll('template[data-case] video').length, 3);
+    // Only invirtiendo, acta-minutes, briefing-mundial and nfc-document-reader carry a video.
+    assert.equal(root.querySelectorAll('template[data-case] video').length, 4);
   });
 
   test(`${lang}: the invirtiendo case has no demo button and never shows the .site domain`, () => {
@@ -578,7 +585,7 @@ for (const [lang, root] of Object.entries(dom)) {
     const shots = root
       .querySelectorAll('template[data-case="acta-minutes"] .case-shot img')
       .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
-    assert.deepEqual(shots, ['acta-minutes', 'acta-minutes-menu-settings']);
+    assert.deepEqual(shots, ['acta-minutes', 'acta-minutes-translation', 'acta-minutes-menu-settings']);
   });
 
   test(`${lang}: Lotto Scan case opens with the side-by-side phones cover`, () => {
