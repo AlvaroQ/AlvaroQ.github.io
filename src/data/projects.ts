@@ -363,8 +363,8 @@ export const projects: Project[] = [
         label: { es: "Vídeo técnico de NFC Document Reader (en inglés)", en: "NFC Document Reader technical video" }
       },
       screenshots: [
-        "projects/nfc-document-reader-1-scan.webp",
-        "projects/nfc-document-reader-4-honest.webp"
+        "projects/nfc-document-reader-1-bring-close.webp",
+        "projects/nfc-document-reader-2-authentic.webp"
       ],
       keyHighlights: [
         { es: "Un resultado por comprobación: lo no comprobado es NOT_AVAILABLE, nunca PASSED", en: "One result per check: what was not checked is NOT_AVAILABLE, never PASSED" },

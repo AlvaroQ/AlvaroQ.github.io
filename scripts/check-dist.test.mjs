@@ -322,11 +322,11 @@ for (const [lang, root] of Object.entries(dom)) {
     }
   });
 
-  test(`${lang}: nfc-document-reader card uses its video poster while the case keeps the scan screenshot`, () => {
+  test(`${lang}: nfc-document-reader card uses its reading cover while the case keeps the app screenshot`, () => {
     const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
     const card = root.querySelector('[data-open-case="nfc-document-reader"]').closest('article.card');
-    assert.equal(stem(card.querySelector('.media img')), 'nfc-document-reader-promo-poster');
-    assert.equal(stem(root.querySelector('template[data-case="nfc-document-reader"] .case-shot img')), 'nfc-document-reader-1-scan');
+    assert.equal(stem(card.querySelector('.media img')), 'nfc-document-reader-card');
+    assert.equal(stem(root.querySelector('template[data-case="nfc-document-reader"] .case-shot img')), 'nfc-document-reader-1-bring-close');
   });
 
   const promos = { 'acta-minutes': 'acta-minutes', 'invirtiendo-site': 'invirtiendo-site', 'briefing-mundial': 'briefing-mundial-markets',

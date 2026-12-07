@@ -46,7 +46,7 @@ const cardCovers: Record<string, string> = {
   'adivina-perro': 'projects/adivina-perro-promo.webp',
   'lotto-scan': 'projects/lotto-scan-card.webp',
   'web-scraper-pro': 'projects/scrapper-pro-card.webp',
-  'nfc-document-reader': 'projects/nfc-document-reader-promo-poster.webp',
+  'nfc-document-reader': 'projects/nfc-document-reader-card.webp',
 };
 const coverKey = cardCovers[project.slug] ?? keys[0];
 const cover = coverKey ? await mediaFor(coverKey, LAYOUT[variant]) : null;
