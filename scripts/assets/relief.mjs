@@ -21,7 +21,7 @@ const top = Math.max(0, H - meta.height); // empty paper above the figure
 const k = W / 1200;
 const odd = (/** @type {number} */ n) => Math.max(3, Math.round(n) | 1);
 
-/** One greyscale channel of the source placed on the 3:4 canvas. @param {sharp.Sharp} img @param {number} fill */
+/** One greyscale channel of the source placed on the 3:4 canvas. @param {import('sharp').Sharp} img @param {number} fill */
 async function onCanvas(img, fill) {
   const plane = await img.raw().toBuffer();
   return sharp(plane, { raw: { width: W, height: meta.height ?? H, channels: 1 } })
