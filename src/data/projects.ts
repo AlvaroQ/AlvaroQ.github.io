@@ -332,7 +332,7 @@ export const projects: Project[] = [
   {
     slug: "nfc-document-reader",
     title: "NFC Document Reader",
-    subtitle: { es: "Lectura NFC de DNI y pasaportes", en: "NFC reading of ID cards and passports" },
+    subtitle: { es: "Lectura y verificación de DNI y pasaportes", en: "ID card and passport reading and verification" },
     description: {
       es: "Librería Kotlin Multiplatform que lee por NFC el chip de pasaportes y DNI electrónicos (ICAO 9303) en Android e iOS, y informa por separado de qué pudo verificar del documento: lo que no se comprobó nunca aparece como aprobado.",
       en: "A Kotlin Multiplatform library that reads the chip of electronic passports and ID cards (ICAO 9303) over NFC on Android and iOS, and reports separately what it could verify about the document: what was not checked is never shown as passed."
