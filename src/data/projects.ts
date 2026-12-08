@@ -401,11 +401,7 @@ export const projects: Project[] = [
         es: "UI: Compose Multiplatform (Android + Desktop)\nOCR: PaddleOCR Lite optimizado para mobile\nInferencia: ONNX Runtime para cross-platform\nDB: SQLDelight (type-safe SQL)\nDI: Koin Multiplatform\nAsync: Kotlin Coroutines + Flow",
         en: "UI: Compose Multiplatform (Android + Desktop)\nOCR: PaddleOCR Lite optimized for mobile\nInference: ONNX Runtime for cross-platform\nDB: SQLDelight (type-safe SQL)\nDI: Koin Multiplatform\nAsync: Kotlin Coroutines + Flow"
       },
-      screenshots: [
-        "projects/lotto-scan-cover.webp",
-        "projects/lotto-scan-camera.webp",
-        "projects/lotto-scan-preview.webp"
-      ],
+      screenshots: ["projects/lotto-scan-mockup.webp"],
       keyHighlights: [
         { es: "KMP real: mismo código en Android y Desktop", en: "Real KMP: same code on Android and Desktop" },
         { es: "OCR on-device con PaddleOCR optimizado", en: "On-device OCR with optimized PaddleOCR" },

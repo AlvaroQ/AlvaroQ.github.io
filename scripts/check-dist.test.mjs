@@ -317,7 +317,7 @@ for (const [lang, root] of Object.entries(dom)) {
     const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
     for (const card of root.querySelectorAll('article.card')) {
       const slug = card.querySelector('[data-open-case]').getAttribute('data-open-case');
-      if (['lotto-scan', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site', 'nfc-document-reader'].includes(slug)) continue;
+      if (['acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site', 'nfc-document-reader'].includes(slug)) continue;
       assert.equal(stem(card.querySelector('.media img')), stem(root.querySelector(`template[data-case="${slug}"] .case-shot img`)), slug);
     }
   });
@@ -588,11 +588,11 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.deepEqual(shots, ['acta-minutes', 'acta-minutes-translation', 'acta-minutes-menu-settings']);
   });
 
-  test(`${lang}: Lotto Scan case opens with the side-by-side phones cover`, () => {
+  test(`${lang}: Lotto Scan case shows only the phone mockup`, () => {
     const shots = root
       .querySelectorAll('template[data-case="lotto-scan"] .case-shot img')
       .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
-    assert.deepEqual(shots, ['lotto-scan-cover', 'lotto-scan-camera', 'lotto-scan-preview']);
+    assert.deepEqual(shots, ['lotto-scan-mockup']);
   });
 
   test(`${lang}: Briefing Mundial case shows markets, sectors and sentiment, with no personal data`, () => {
