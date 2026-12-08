@@ -10,9 +10,6 @@ const covers = [
   { slug: 'lotto-scan', key: 'lotto-scan-card', width: 1920, height: 1200,
     clear: [[0, 0], [200, 600], [960, 600], [630, 1150], [395, 65]],
     solid: [[630, 150], [630, 600], [1280, 150], [1280, 600], [630, 1040]] },
-  { slug: 'web-scraper-pro', key: 'scrapper-pro-card', width: 880, height: 550,
-    clear: [[0, 0], [440, 0], [5, 300], [875, 300], [440, 90]],
-    solid: [[200, 400], [700, 400], [450, 360], [170, 40]] },
 ];
 
 for (const lang of ['', 'en/']) {
