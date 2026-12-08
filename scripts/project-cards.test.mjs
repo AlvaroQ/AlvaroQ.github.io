@@ -7,12 +7,10 @@ import sharp from 'sharp';
 
 const dist = new URL('../dist/', import.meta.url);
 const covers = [
-  { slug: 'lotto-scan', key: 'lotto-scan-card', width: 1920, height: 1200,
-    clear: [[0, 0], [200, 600], [960, 600], [630, 1150], [395, 65]],
-    solid: [[630, 150], [630, 600], [1280, 150], [1280, 600], [630, 1040]] },
-  { slug: 'web-scraper-pro', key: 'scrapper-pro-card', width: 880, height: 550,
-    clear: [[0, 0], [440, 0], [5, 300], [875, 300], [440, 90]],
-    solid: [[200, 400], [700, 400], [450, 360], [170, 40]] },
+  // Drawn phone mockup on a transparent canvas: corners and margins clear; both screens and the chip solid.
+  { slug: 'lotto-scan', key: 'lotto-scan-mockup', width: 1920, height: 1200,
+    clear: [[0, 0], [1919, 0], [200, 300], [1700, 600], [960, 1190]],
+    solid: [[1144, 600], [1144, 300], [707, 500], [500, 830], [1144, 950]] },
 ];
 
 for (const lang of ['', 'en/']) {
@@ -20,12 +18,12 @@ for (const lang of ['', 'en/']) {
   for (const cover of covers) {
     const card = root.querySelectorAll('article.card').find((c) => c.querySelector(`[data-open-case="${cover.slug}"]`));
     const img = card.querySelector('.media img');
-    test(`${lang || 'es/'}${cover.slug}: card-only cover selected`, () => {
+    test(`${lang || 'es/'}${cover.slug}: mockup cover selected`, () => {
       assert.ok(img.getAttribute('src').includes(`/${cover.key}.`));
       assert.equal(Number(img.getAttribute('width')), cover.width);
       assert.equal(Number(img.getAttribute('height')), cover.height);
     });
-    test(`${lang || 'es/'}${cover.slug}: built responsive covers remove matte and preserve foreground`, async () => {
+    test(`${lang || 'es/'}${cover.slug}: built responsive covers keep a transparent canvas and a solid foreground`, async () => {
       const urls = new Set([img.getAttribute('src'), ...img.getAttribute('srcset').split(',').map((s) => s.trim().split(/\s+/)[0])]);
       for (const url of urls) {
         const { data, info } = await sharp(new URL(url.slice(1), dist).pathname).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

@@ -95,7 +95,7 @@ test('no source maps or .DS_Store in dist', () => {
   assert.deepEqual(stray, []);
 });
 
-const PROJECTS = 11;
+const PROJECTS = 8;
 
 // Widgets are Astro components (P5a): native dialogs, case studies rendered at build time.
 for (const [lang, root] of Object.entries(dom)) {
@@ -262,7 +262,7 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.deepEqual(titles.slice(0, 6), ['acta-minutes', 'invirtiendo', 'Briefing Mundial', 'Chart Analyzer', 'Adivina Perro', 'RAG Chatbot']);
     assert.ok(!html[lang].includes('Cartera Investing'), 'old project name still on the page');
     const first = root.querySelector('article.card .label-ui span').textContent.replace(/\s+/g, ' ').trim();
-    assert.match(first, new RegExp(`01 / ${PROJECTS}$`));
+    assert.match(first, new RegExp(`01 / ${String(PROJECTS).padStart(2, "0")}$`));
   });
 
   test(`${lang}: Chart Analyzer is a live featured project on its new deployment, RAG Chatbot is compact`, () => {
@@ -317,7 +317,7 @@ for (const [lang, root] of Object.entries(dom)) {
     const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
     for (const card of root.querySelectorAll('article.card')) {
       const slug = card.querySelector('[data-open-case]').getAttribute('data-open-case');
-      if (['lotto-scan', 'web-scraper-pro', 'acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site', 'nfc-document-reader'].includes(slug)) continue;
+      if (['acta-minutes', 'briefing-mundial', 'chart-analyzer', 'adivina-perro', 'invirtiendo-site', 'nfc-document-reader'].includes(slug)) continue;
       assert.equal(stem(card.querySelector('.media img')), stem(root.querySelector(`template[data-case="${slug}"] .case-shot img`)), slug);
     }
   });
@@ -588,19 +588,11 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.deepEqual(shots, ['acta-minutes', 'acta-minutes-translation', 'acta-minutes-menu-settings']);
   });
 
-  test(`${lang}: Lotto Scan case opens with the side-by-side phones cover`, () => {
+  test(`${lang}: Lotto Scan case shows only the phone mockup`, () => {
     const shots = root
       .querySelectorAll('template[data-case="lotto-scan"] .case-shot img')
       .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
-    assert.deepEqual(shots, ['lotto-scan-cover', 'lotto-scan-camera', 'lotto-scan-preview']);
-  });
-
-  test(`${lang}: Web Scraper Pro and YouTube Downloader open with a 16:10 cover crop`, () => {
-    const shots = (slug) => root
-      .querySelectorAll(`template[data-case="${slug}"] .case-shot img`)
-      .map((img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1]);
-    assert.deepEqual(shots('web-scraper-pro'), ['scrapper_pro_cover', 'scrapper_pro_preview']);
-    assert.deepEqual(shots('youtube-downloader'), ['youtube_downloader_cover', 'youtube_downloader_preview']);
+    assert.deepEqual(shots, ['lotto-scan-mockup']);
   });
 
   test(`${lang}: Briefing Mundial case shows markets, sectors and sentiment, with no personal data`, () => {
@@ -715,9 +707,9 @@ for (const [lang, root] of Object.entries(dom)) {
       lang === 'es' ? 'agentes IA · Kotlin · KMP · Swift · CI/CD' : 'AI agents · Kotlin · KMP · Swift · CI/CD');
   });
 
-  test(`${lang}: only RAG, YouTube, Lotto and NFC use their images as the ripple obstacle without a background plate`, () => {
+  test(`${lang}: only RAG, Lotto and NFC use their images as the ripple obstacle without a background plate`, () => {
     const cards = root.querySelectorAll('article.card');
-    const imageOnlySlugs = ['rag-chatbot', 'youtube-downloader', 'lotto-scan', 'nfc-document-reader'];
+    const imageOnlySlugs = ['rag-chatbot', 'lotto-scan', 'nfc-document-reader'];
     for (const slug of imageOnlySlugs) {
       const card = cards.find((card) => card.querySelector(`[data-open-case="${slug}"]`));
       assert.ok(card, `${slug} card missing`);
@@ -726,7 +718,7 @@ for (const [lang, root] of Object.entries(dom)) {
       assert.equal(media.getAttribute('data-ripple-image-only'), 'true', slug);
       assert.ok(!media.classList.contains('bg-(--paper-2)'), `${slug} has a background plate`);
     }
-    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, 4);
+    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, imageOnlySlugs.length);
     for (const card of cards.filter((card) => !imageOnlySlugs.includes(card.querySelector('[data-open-case]').getAttribute('data-open-case')))) {
       assert.ok(!card.querySelector('.media').hasAttribute('data-ripple-image-only'));
     }

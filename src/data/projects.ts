@@ -291,7 +291,7 @@ export const projects: Project[] = [
       ],
     }
   },
-  // Compact grid, row 1: RAG Chatbot, NFC Document Reader, Translation & Voice AI
+  // Compact grid: RAG Chatbot, NFC Document Reader, Lotto Scan
   {
     slug: "rag-chatbot",
     title: "RAG Chatbot",
@@ -377,76 +377,6 @@ export const projects: Project[] = [
     }
   },
   {
-    slug: "translation-voice-ai",
-    title: "Translation & Voice AI",
-    subtitle: { es: "100% Procesamiento Local", en: "100% Local Processing" },
-    description: {
-      es: "App de escritorio que convierte documentos (PDF, Word, TXT) en audio de alta calidad usando modelos IA locales. Sin nube, sin costes, privacidad total.",
-      en: "Desktop app that converts documents (PDF, Word, TXT) into high-quality speech using local AI models. No cloud, no costs, full privacy."
-    },
-    features: [
-      { es: "50+ Voces Neurales", en: "50+ Neural Voices" },
-      { es: "200+ Idiomas", en: "200+ Languages" },
-      { es: "Procesamiento Offline", en: "Offline Processing" },
-      { es: "Soporte Documentos", en: "Document Support" }
-    ],
-    techStack: ["Python", "PyTorch", "ONNX", "Kokoro-82M", "NLLB-200"],
-    links: { github: "https://github.com/AlvaroQ/TranslationAndVoiceLocally" },
-    caseStudy: {
-      longDescription: {
-        es: "Desarrollé esta herramienta para resolver un problema real: convertir documentación técnica y libros a audio para escucharlos mientras conduzco o hago ejercicio. A diferencia de servicios cloud como ElevenLabs o Google TTS, todo el procesamiento ocurre localmente, garantizando privacidad total y sin costes recurrentes.",
-        en: "I developed this tool to solve a real problem: converting technical documentation and books to audio to listen while driving or exercising. Unlike cloud services like ElevenLabs or Google TTS, all processing happens locally, guaranteeing total privacy and no recurring costs."
-      },
-      architecture: {
-        es: "UI: Python + Tkinter (cross-platform)\nTTS Engine: Kokoro-82M (neural voices)\nTranslation: NLLB-200 (Meta AI)\nOptimización: ONNX Runtime para inferencia rápida\nFormatos: PDF, DOCX, TXT, EPUB",
-        en: "UI: Python + Tkinter (cross-platform)\nTTS Engine: Kokoro-82M (neural voices)\nTranslation: NLLB-200 (Meta AI)\nOptimization: ONNX Runtime for fast inference\nFormats: PDF, DOCX, TXT, EPUB"
-      },
-      screenshots: ["projects/translation-and-voice-locally.webp"],
-      keyHighlights: [
-        { es: "Voces neurales indistinguibles de humanos", en: "Neural voices indistinguishable from humans" },
-        { es: "Traduce entre 200+ idiomas antes de sintetizar", en: "Translates between 200+ languages before synthesis" },
-        { es: "Funciona 100% offline - sin internet requerido", en: "Works 100% offline - no internet required" },
-        { es: "Optimizado con ONNX para GPUs consumer", en: "Optimized with ONNX for consumer GPUs" },
-        { es: "Exporta a MP3, WAV, OGG con metadatos", en: "Exports to MP3, WAV, OGG with metadata" }
-      ]
-    }
-  },
-  // Compact grid, row 2: Web Scraper Pro, Lotto Scan, YouTube Downloader
-  {
-    slug: "web-scraper-pro",
-    title: "Web Scraper Pro",
-    subtitle: { es: "Scraper con Anti-Detección", en: "Scraper with Anti-Detection" },
-    description: {
-      es: "Web scraper moderno con capacidades anti-detección. Captura páginas renderizadas con JavaScript y exporta a PDF, HTML, TXT o JSON.",
-      en: "Modern web scraper with anti-detection capabilities. Captures JavaScript-rendered pages and exports to PDF, HTML, TXT, or JSON."
-    },
-    features: [
-      { es: "Anti-Detección", en: "Anti-Detection" },
-      { es: "Renderizado JS", en: "JS Rendering" },
-      { es: "Multi-Formato Export", en: "Multi-Format Export" },
-      { es: "Camoufox Fallback", en: "Camoufox Fallback" }
-    ],
-    techStack: ["Python", "FastAPI", "Playwright", "Camoufox", "Docker"],
-    links: { github: "https://github.com/AlvaroQ/web-scraper" },
-    caseStudy: {
-      longDescription: {
-        es: "Herramienta profesional de web scraping diseñada para extraer contenido de sitios web modernos que usan JavaScript para renderizar contenido.",
-        en: "Professional web scraping tool designed to extract content from modern websites that use JavaScript to render content."
-      },
-      architecture: {
-        es: "Backend: Python + FastAPI\nScraping: Playwright (headless browser)\nAnti-bot: Camoufox (Firefox stealth)\nExport: PDF, HTML, TXT, JSON\nDespliegue: Docker containerizado",
-        en: "Backend: Python + FastAPI\nScraping: Playwright (headless browser)\nAnti-bot: Camoufox (Firefox stealth)\nExport: PDF, HTML, TXT, JSON\nDeployment: Docker containerized"
-      },
-      screenshots: ["projects/scrapper_pro_cover.webp", "projects/scrapper_pro_preview.webp"],
-      keyHighlights: [
-        { es: "Captura páginas con contenido renderizado por JavaScript", en: "Captures pages with JavaScript-rendered content" },
-        { es: "Sistema anti-detección con Camoufox para sitios protegidos", en: "Anti-detection system with Camoufox for protected sites" },
-        { es: "Exportación a múltiples formatos: PDF, HTML, TXT, JSON", en: "Export to multiple formats: PDF, HTML, TXT, JSON" },
-        { es: "Arquitectura containerizada con Docker", en: "Containerized architecture with Docker" }
-      ]
-    }
-  },
-  {
     slug: "lotto-scan",
     title: "Lotto Scan",
     subtitle: { es: "Escáner OCR con IA", en: "AI-Powered OCR Scanner" },
@@ -471,51 +401,13 @@ export const projects: Project[] = [
         es: "UI: Compose Multiplatform (Android + Desktop)\nOCR: PaddleOCR Lite optimizado para mobile\nInferencia: ONNX Runtime para cross-platform\nDB: SQLDelight (type-safe SQL)\nDI: Koin Multiplatform\nAsync: Kotlin Coroutines + Flow",
         en: "UI: Compose Multiplatform (Android + Desktop)\nOCR: PaddleOCR Lite optimized for mobile\nInference: ONNX Runtime for cross-platform\nDB: SQLDelight (type-safe SQL)\nDI: Koin Multiplatform\nAsync: Kotlin Coroutines + Flow"
       },
-      screenshots: [
-        "projects/lotto-scan-cover.webp",
-        "projects/lotto-scan-camera.webp",
-        "projects/lotto-scan-preview.webp"
-      ],
+      screenshots: ["projects/lotto-scan-mockup.webp"],
       keyHighlights: [
         { es: "KMP real: mismo código en Android y Desktop", en: "Real KMP: same code on Android and Desktop" },
         { es: "OCR on-device con PaddleOCR optimizado", en: "On-device OCR with optimized PaddleOCR" },
         { es: "Puntuación de confianza por cada número detectado", en: "Confidence score for each detected number" },
         { es: "Historial de boletos con SQLDelight", en: "Ticket history with SQLDelight" },
         { es: "Comprobación automática de premios", en: "Automatic prize checking" }
-      ]
-    }
-  },
-  {
-    slug: "youtube-downloader",
-    title: "YouTube Downloader",
-    subtitle: { es: "Descargador con Resúmenes IA", en: "Downloader with AI Summaries" },
-    description: {
-      es: "Descargador de YouTube moderno con resúmenes de video generados por IA. Interfaz glassmorphism, extracción de video/audio y soporte multi-proveedor IA.",
-      en: "Modern YouTube downloader with AI-powered video summaries. Features a glassmorphism UI, video/audio extraction, and multi-provider AI support."
-    },
-    features: [
-      { es: "Resúmenes con IA", en: "AI Summaries" },
-      { es: "Extracción Video/Audio", en: "Video/Audio Extraction" },
-      { es: "UI Glassmorphism", en: "Glassmorphism UI" },
-      { es: "Multi-Formato", en: "Multi-Format" }
-    ],
-    techStack: ["Python", "FastAPI", "Perplexity AI", "JavaScript", "HTML/CSS"],
-    links: { github: "https://github.com/AlvaroQ/youtube-downloader" },
-    caseStudy: {
-      longDescription: {
-        es: "Herramienta de escritorio que combina descarga de contenido de YouTube con análisis inteligente mediante IA.",
-        en: "Desktop tool that combines YouTube content downloading with intelligent AI analysis."
-      },
-      architecture: {
-        es: "Backend: Python + FastAPI\nDescarga: yt-dlp\nIA: Perplexity AI para resúmenes\nFrontend: HTML/CSS/JavaScript con glassmorphism\nFormatos: MP4, MP3, WebM, múltiples calidades",
-        en: "Backend: Python + FastAPI\nDownload: yt-dlp\nAI: Perplexity AI for summaries\nFrontend: HTML/CSS/JavaScript with glassmorphism\nFormats: MP4, MP3, WebM, multiple qualities"
-      },
-      screenshots: ["projects/youtube_downloader_cover.webp", "projects/youtube_downloader_preview.webp"],
-      keyHighlights: [
-        { es: "Resúmenes automáticos de videos con Perplexity AI", en: "Automatic video summaries with Perplexity AI" },
-        { es: "Extracción de audio para podcasts y música", en: "Audio extraction for podcasts and music" },
-        { es: "Interfaz moderna con efecto glassmorphism", en: "Modern interface with glassmorphism effect" },
-        { es: "Soporte para múltiples formatos y calidades", en: "Support for multiple formats and qualities" }
       ]
     }
   }
