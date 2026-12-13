@@ -85,6 +85,13 @@ export const es = {
   chatSuggestion3: "¿Años de experiencia?",
   chatPrivacy: "Tu pregunta y el idioma se envían a un servicio externo para generar la respuesta. No incluyas datos personales.",
 
+  // Open source
+  openSourceTitle: "Open source",
+  openSourceSubtitle: "Contribuciones a proyectos de código abierto de otros equipos.",
+  ossMerged: "Integrado",
+  ossReview: "En revisión",
+  ossReported: "Reportado",
+
   // Skills
   skillsMatrix: "Habilidades",
   depthCore: "Núcleo",

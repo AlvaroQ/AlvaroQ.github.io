@@ -86,6 +86,13 @@ export const en: Strings = {
   chatSuggestion3: "Years of experience?",
   chatPrivacy: "Your question and language are sent to an external service to generate the answer. Do not include personal data.",
 
+  // Open source
+  openSourceTitle: "Open source",
+  openSourceSubtitle: "Contributions to open source projects run by other teams.",
+  ossMerged: "Merged",
+  ossReview: "In review",
+  ossReported: "Reported",
+
   // Skills
   skillsMatrix: "Skills",
   depthCore: "Core",

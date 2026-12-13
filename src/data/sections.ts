@@ -5,8 +5,9 @@ import type { Strings } from '../i18n';
 type StringKey = keyof Strings;
 
 export interface SectionDef {
-  id: 'about' | 'career' | 'projects' | 'skills' | 'contact';
-  navKey: StringKey;
+  id: 'about' | 'career' | 'projects' | 'opensource' | 'skills' | 'contact';
+  /** No navKey: the section has a heading but no entry in the navigation pill. */
+  navKey?: StringKey;
   titleKey: StringKey;
 }
 
@@ -16,12 +17,16 @@ export const sections: SectionDef[] = [
   { id: 'about', navKey: 'navAbout', titleKey: 'hiImAlvaro' },
   { id: 'career', navKey: 'navCareer', titleKey: 'careerTimeline' },
   { id: 'projects', navKey: 'navProjects', titleKey: 'latestAiProjects' },
+  { id: 'opensource', titleKey: 'openSourceTitle' },
   { id: 'skills', navKey: 'navSkills', titleKey: 'skillsMatrix' },
   { id: 'contact', navKey: 'navContact', titleKey: 'connect' },
 ];
 
 /** Navigation entries: the hero first, then every section. */
-export const navItems: { id: string; navKey: StringKey }[] = [{ id: 'header', navKey: 'navHome' }, ...sections];
+export const navItems: { id: string; navKey: StringKey }[] = [
+  { id: 'header', navKey: 'navHome' },
+  ...sections.flatMap(({ id, navKey }) => (navKey ? [{ id, navKey }] : [])),
+];
 
 export function sectionById(id: SectionId) {
   const found = sections.find((s) => s.id === id);
