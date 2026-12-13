@@ -39,6 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const id = entry.target.id;
+          // A section without a nav entry (open source) keeps the previous link active.
+          if (![...navLinks].some((link) => link.getAttribute('href') === '#' + id)) return;
           navLinks.forEach((link) => {
             const isActive = link.getAttribute('href') === '#' + id;
             link.classList.toggle('active', isActive);

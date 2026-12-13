@@ -188,6 +188,21 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
+// Open source: a section after projects, outside the navigation pill, one entry per contribution.
+for (const [lang, root] of Object.entries(dom)) {
+  test(`${lang}: open source section follows projects and stays out of the nav`, () => {
+    const ids = root.querySelectorAll('section[id]').map((s) => s.id);
+    assert.equal(ids[ids.indexOf('projects') + 1], 'opensource');
+    assert.equal(root.querySelector('#main-nav a[href="#opensource"]'), null);
+    const section = root.querySelector('section#opensource');
+    assert.equal(section.querySelectorAll('.contribution').length, 3);
+    assert.equal(section.querySelectorAll('.status-merged').length, 1);
+    const hrefs = section.querySelectorAll('a').map((a) => a.getAttribute('href'));
+    assert.ok(hrefs.includes('https://github.com/Gentleman-Programming/gentle-shell-gpui/pull/743'));
+    assert.ok(hrefs.includes('https://github.com/gmrtd/gmrtd/issues/651'));
+  });
+}
+
 // Accessibility (P3): extended-link cards and accessible names that start with the visible text.
 const visibleText = (el) => {
   const clone = el.clone();
