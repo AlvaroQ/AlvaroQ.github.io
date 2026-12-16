@@ -196,7 +196,7 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.equal(root.querySelector('#main-nav a[href="#opensource"]'), null);
     const section = root.querySelector('section#opensource');
     assert.equal(section.querySelectorAll('.contribution').length, 3);
-    assert.equal(section.querySelectorAll('.status-merged').length, 1);
+    assert.equal(section.querySelectorAll('.status-merged').length, 2);
     const hrefs = section.querySelectorAll('a').map((a) => a.getAttribute('href'));
     assert.ok(hrefs.includes('https://github.com/Gentleman-Programming/gentle-shell-gpui/pull/743'));
     assert.ok(hrefs.includes('https://github.com/gmrtd/gmrtd/issues/651'));

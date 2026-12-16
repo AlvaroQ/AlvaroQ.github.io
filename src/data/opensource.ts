@@ -67,15 +67,18 @@ export const contributions: Contribution[] = [
     repo: 'gmrtd',
     repoUrl: 'https://github.com/gmrtd/gmrtd',
     language: 'Go',
-    status: 'reported',
+    status: 'merged',
     title: {
       es: 'Chip Authentication falla en chips 3DES',
       en: 'Chip Authentication fails on 3DES chips',
     },
     summary: {
-      es: 'Diagnóstico a nivel de protocolo (ICAO 9303) en esta librería de lectura de pasaportes y DNI: el chip rechaza MSE:Set AT y solo implementa MSE:Set KAT.',
-      en: 'Protocol-level diagnosis (ICAO 9303) in this passport and ID card reading library: the chip refuses MSE:Set AT and only implements MSE:Set KAT.',
+      es: 'Diagnóstico a nivel de protocolo (ICAO 9303) en esta librería de lectura de pasaportes y DNI: el chip rechaza MSE:Set AT y solo implementa MSE:Set KAT. Envié el fallback a MSE:Set KAT, ya integrado y publicado en v1.11.8.',
+      en: 'Protocol-level diagnosis (ICAO 9303) in this passport and ID card reading library: the chip refuses MSE:Set AT and only implements MSE:Set KAT. I sent the fallback to MSE:Set KAT, now merged and released in v1.11.8.',
     },
-    links: [{ label: 'Issue #651', url: 'https://github.com/gmrtd/gmrtd/issues/651' }],
+    links: [
+      { label: 'Issue #651', url: 'https://github.com/gmrtd/gmrtd/issues/651' },
+      { label: 'PR #653', url: 'https://github.com/gmrtd/gmrtd/pull/653' },
+    ],
   },
 ];
