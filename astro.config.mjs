@@ -10,6 +10,8 @@ import { CHAT_API_URL } from './src/data/site.ts';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://alvaroq.github.io',
+  // No Markdown or code blocks on this site; also avoids Astro's Shiki + CSP warning.
+  markdown: { syntaxHighlight: false },
   // Strict CSP as a <meta> (static hosting): Astro hashes its bundled scripts and styles; the
   // anti-FOUC snippet is the one inline script we add, hashed from the same source text.
   // Inline event handlers are already blocked: script-src carries hashes and no 'unsafe-inline'
