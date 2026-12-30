@@ -740,6 +740,13 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
+test('the scroll reveal only hides content where a script can show it again', () => {
+  const css = [...walk(dist).filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')), ...Object.values(html)].join('\n');
+  const hidden = [...css.matchAll(/\.animate-on-scroll\s*\{[^}]*opacity:\s*0/g)];
+  assert.ok(hidden.length > 0, 'no reveal rule found');
+  for (const { index } of hidden) assert.match(css.slice(Math.max(0, index - 40), index), /@media \(scripting:\s*enabled\)\s*\{\s*$/);
+});
+
 test('hero copy is painted from the first frame (its entrance never animates opacity)', () => {
   const css = walk(dist).filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')).join('\n');
   const names = [...css.matchAll(/\.hero-enter[^{}]*\{[^}]*animation:([^};]+)/g)].map((m) => m[1]).filter((v) => v.trim() !== 'none');
