@@ -10,7 +10,7 @@ const { strings } = Astro.props;
 const items = navItems.map(({ id, navKey }) => ({ id, label: strings[navKey] }));
 ---
 
-<nav id="main-nav" class="fixed top-10 left-1/2 z-50 -translate-x-1/2 transition-[top] duration-300 max-md:left-4 max-md:right-[9rem] max-md:translate-x-0 md:max-lg:left-4 md:max-lg:right-[10rem] md:max-lg:translate-x-0" aria-label={strings.a11yNavigation}>
+<nav id="main-nav" class="main-nav fixed top-10 left-1/2 z-50 -translate-x-1/2 transition-[top] duration-300 data-raised:top-2 max-lg:left-4 max-lg:translate-x-0 rail:hidden" aria-label={strings.a11yNavigation}>
   <div class="nav-pill flex gap-1 rounded-full border border-(--line) px-3 py-1.5 backdrop-blur-xl">
     {items.map(({ id, label }) => (
       <a
@@ -25,6 +25,18 @@ const items = navItems.map(({ id, navKey }) => ({ id, label: strings[navKey] }))
 </nav>
 
 <style>
+  /* Below lg the pill shares the top band with the theme/language controls, and takes their room
+     once they scroll away. */
+  @media (max-width: 1023px) {
+    .main-nav {
+      right: calc(var(--edge) + 8.5rem);
+    }
+
+    .main-nav[data-alone] {
+      right: var(--edge);
+    }
+  }
+
   .nav-pill {
     background: color-mix(in srgb, var(--paper-2) 85%, transparent);
   }
@@ -33,8 +45,7 @@ const items = navItems.map(({ id, navKey }) => ({ id, label: strings[navKey] }))
     color: var(--accent);
   }
 
-  /* Below md the pill shares the top band with the theme/language controls:
-     full labels scroll horizontally, with faded edges as a scroll hint. */
+  /* Below md the full labels scroll horizontally, with faded edges as a scroll hint. */
   @media (max-width: 767px) {
     .nav-pill {
       overflow-x: auto;
@@ -58,12 +69,15 @@ const items = navItems.map(({ id, navKey }) => ({ id, label: strings[navKey] }))
 </style>
 
 <script>
-  // Once the banner scrolls away the pill moves up to the top edge.
+  // Once the banner scrolls away the pill moves up to the top edge; once the controls do, it takes their room.
   const nav = document.getElementById('main-nav');
   if (nav) {
     const bannerH = document.getElementById('top-banner')?.offsetHeight ?? 0;
+    const controls = document.querySelector<HTMLElement>('.header-controls');
+    const controlsEnd = controls ? controls.offsetTop + controls.offsetHeight : 0;
     const onScroll = () => {
-      nav.style.top = window.scrollY > bannerH ? '0.5rem' : '';
+      nav.toggleAttribute('data-raised', window.scrollY > bannerH);
+      nav.toggleAttribute('data-alone', window.scrollY > controlsEnd);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();

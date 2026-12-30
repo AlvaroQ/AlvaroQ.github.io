@@ -22,7 +22,7 @@ const altPath = lang === 'es' ? '/en/' : '/';
   </div>
 
   <!-- Controls -->
-  <div class="header-controls absolute right-4 z-10 flex gap-2">
+  <div class="header-controls absolute z-10 flex gap-2">
     <!-- Accessible names start with the visible label (WCAG 2.5.3); the purpose follows in sr-only text -->
     <button id="theme-toggle" type="button" class="control">
       <span class="dark-label">{strings.lightMode}</span>
@@ -40,8 +40,10 @@ const altPath = lang === 'es' ? '/en/' : '/';
     padding: 0;
   }
 
+  /* Clear of the ruler */
   .header-controls {
     top: 3rem;
+    right: var(--edge);
   }
 
   /* Each label names the theme the button switches to */

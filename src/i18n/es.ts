@@ -124,7 +124,7 @@ export const es = {
 
   // Navigation
   navHome: "Inicio",
-  navAbout: "Sobre Mi",
+  navAbout: "Sobre mí",
   navCareer: "Trayectoria",
   navProjects: "Proyectos",
   navSkills: "Habilidades",

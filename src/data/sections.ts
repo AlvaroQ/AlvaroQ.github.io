@@ -28,6 +28,12 @@ export const navItems: { id: string; navKey: StringKey }[] = [
   ...sections.flatMap(({ id, navKey }) => (navKey ? [{ id, navKey }] : [])),
 ];
 
+/** Ruler entries: the name for the hero, then every section, open source included. */
+export const railItems: { id: string; labelKey: StringKey }[] = [
+  { id: 'header', labelKey: 'name' },
+  ...sections.map(({ id, navKey, titleKey }) => ({ id, labelKey: navKey ?? titleKey })),
+];
+
 export function sectionById(id: SectionId) {
   const found = sections.find((s) => s.id === id);
   if (!found) throw new Error(`Unknown section: ${id}`);

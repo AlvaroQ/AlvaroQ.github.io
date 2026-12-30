@@ -88,6 +88,20 @@
   --default-transition-timing-function: var(--ease-ink);
 }
 
+/* Motion contexts. `ruler`: the living ruler and the motion engine are welcome (boot.ts checks the
+   same condition). `rail`: wide enough for the ruler to replace the nav pill. */
+@custom-variant ruler {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @slot;
+  }
+}
+
+@custom-variant rail {
+  @media (min-width: 64rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @slot;
+  }
+}
+
 /* Mono labels: section/stack indexes and headings (wide tracking) and UI chrome (controls, nav, badges) */
 @utility label-index {
   font-family: var(--font-mono);
@@ -115,6 +129,38 @@ html.light {
   color-scheme: light;
 }
 
+/* ===== PAGE FRAME =====
+   --gutter-l / --gutter-r  side margins of every section
+   --content                widest content column
+   --edge                   space at the right edge that fixed controls leave free for the ruler */
+:root {
+  --content: 1200px;
+  --gutter-l: 1.5rem;
+  --gutter-r: 1.5rem;
+  --edge: 1rem;
+
+  @media (min-width: 64rem) {
+    --gutter-l: 2rem;
+    --gutter-r: 2rem;
+  }
+
+  @variant ruler {
+    --gutter-l: clamp(20px, 6vw, 104px);
+    --gutter-r: 44px;
+    --edge: 40px;
+  }
+
+  /* The right margin holds the ruler (64px), the titles and the chat button, so nothing covers the
+     content; on wide screens the spare room is shared by both sides. */
+  @variant rail {
+    --content: 1400px;
+    --spare: max(0px, (100vw - 104px - 276px - var(--content)) / 2);
+    --gutter-l: calc(clamp(20px, 6vw, 104px) + var(--spare));
+    --gutter-r: calc(276px + var(--spare));
+    --edge: 74px;
+  }
+}
+
 /* ===== BASE STYLES ===== */
 @layer base {
   * {
@@ -131,6 +177,17 @@ html.light {
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+  }
+
+  /* The ruler shows the position and scrubs the page */
+  @variant ruler {
+    html {
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar {
+      display: none;
     }
   }
 
@@ -215,7 +272,7 @@ html.light {
 section {
   position: relative;
   z-index: 1;
-  padding: 4rem 1.5rem;
+  padding: 4rem var(--gutter-r) 4rem var(--gutter-l);
 }
 
 section + section {
@@ -224,13 +281,25 @@ section + section {
 
 @media (min-width: 1024px) {
   section {
-    padding: 5rem 2rem;
+    padding-block: 5rem;
   }
 }
 
 .section-container {
-  max-width: 1200px;
+  max-width: var(--content);
   margin: 0 auto;
+}
+
+/* ===== STAGE (src/scripts/motion/stage.ts) =====
+   One canvas behind the whole page. 100lvh: the browser bar of a phone never resizes it. */
+.stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
 }
 
 /* ===== BOLD IN BIO ===== */

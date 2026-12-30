@@ -74,9 +74,10 @@ const suggestions = [strings.chatSuggestion1, strings.chatSuggestion2, strings.c
 </dialog>
 
 <style>
+  /* In the right margin, beside the ruler; the waiting titles stop above it */
   .fab {
     position: fixed;
-    right: 20px;
+    right: max(20px, var(--edge));
     bottom: 20px;
     z-index: 40;
     width: 56px;

@@ -203,6 +203,32 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
+// Living ruler: real links in the HTML (one per section, in page order); the flying letters are decoration.
+const RAIL_LABELS = {
+  es: ['Álvaro Quintana', 'Sobre mí', 'Trayectoria', 'Proyectos', 'Open source', 'Habilidades', 'Contacto'],
+  en: ['Álvaro Quintana', 'About', 'Career', 'Projects', 'Open source', 'Skills', 'Contact'],
+};
+for (const [lang, root] of Object.entries(dom)) {
+  test(`${lang}: the ruler links every section in page order`, () => {
+    const links = root.querySelectorAll('.rail nav a');
+    assert.deepEqual(links.map((a) => a.getAttribute('href').slice(1)), root.querySelectorAll('section[id]').map((s) => s.id));
+    assert.deepEqual(links.map((a) => a.textContent.trim()), RAIL_LABELS[lang]);
+    assert.ok(root.querySelector('.rail nav').getAttribute('aria-label'));
+  });
+
+  test(`${lang}: the ruler decoration is hidden from assistive tech`, () => {
+    for (const el of ['.rail canvas', '.rail .flight']) assert.equal(root.querySelector(el)?.getAttribute('aria-hidden'), 'true', el);
+  });
+
+  test(`${lang}: the motion engine is imported on demand, never with the page`, () => {
+    const loader = root.querySelectorAll('script[src]').map((s) => s.getAttribute('src')).find((src) => src.includes('/Rail.'));
+    const engine = read(loader.slice(1)).match(/import\([`"']\.\/([\w.-]+\.js)[`"']\)/)?.[1];
+    assert.ok(engine, 'the loader has no dynamic import');
+    assert.ok(existsSync(`${dist}_astro/${engine}`), engine);
+    assert.ok(!html[lang].includes(engine), `${engine} is requested by the page`);
+  });
+}
+
 // Accessibility (P3): extended-link cards and accessible names that start with the visible text.
 const visibleText = (el) => {
   const clone = el.clone();
@@ -404,9 +430,9 @@ test('modules imported by URL have no static imports (they are emitted raw)', ()
 });
 
 for (const [lang, root] of Object.entries(dom)) {
-  test(`${lang}: small component scripts stay inline (only the hero effects are external)`, () => {
+  test(`${lang}: small component scripts stay inline (only the hero effects and the motion loader are external)`, () => {
     const external = root.querySelectorAll('script[src]').map((s) => s.getAttribute('src').replace(/^\/_astro\/|\.astro_astro.*$/g, ''));
-    assert.deepEqual(external.sort(), ['InkName', 'InkWatermark']);
+    assert.deepEqual(external.sort(), ['InkName', 'InkWatermark', 'Rail']);
   });
 }
 
@@ -672,14 +698,15 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.match(textOf(root.querySelector('#skills')), /Seguridad e identidad|Security & Identity/);
   });
 
-  test(`${lang}: the hero's primary CTA is a prefilled email, LinkedIn and GitHub follow`, () => {
+  test(`${lang}: the hero's only CTA is a prefilled email; LinkedIn and GitHub live in Contact`, () => {
     const links = root.querySelectorAll('.hero .ctas a');
+    assert.equal(links.length, 1);
     const href = links[0].getAttribute('href');
     assert.ok(href.startsWith('mailto:alvaroquintanapalacios@gmail.com?subject='), href);
     assert.equal(decodeURIComponent(href.split('subject=')[1]), BRAND[lang].subject);
     assert.ok(links[0].classList.contains('btn-solid'));
-    assert.deepEqual(links.slice(1).map((a) => a.getAttribute('href')), ['https://www.linkedin.com/in/alvaro-quintana-palacios/', 'https://github.com/AlvaroQ']);
-    assert.ok(links.slice(1).every((a) => a.classList.contains('btn-ghost')));
+    const contactLinks = root.querySelectorAll('#contact a').map((a) => a.getAttribute('href'));
+    for (const url of ['https://www.linkedin.com/in/alvaro-quintana-palacios/', 'https://github.com/AlvaroQ']) assert.ok(contactLinks.includes(url), url);
   });
 
   test(`${lang}: the hero shows the availability as a labelled list of three chips`, () => {
