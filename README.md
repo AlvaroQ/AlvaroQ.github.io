@@ -1,7 +1,7 @@
 # alvaroq.github.io
 
 Personal portfolio of Álvaro Quintana — a static, bilingual (es/en) single page built with
-[Astro](https://astro.build) 6 and Tailwind CSS 4, deployed to GitHub Pages.
+[Astro](https://astro.build) 7 and Tailwind CSS 4, deployed to GitHub Pages.
 
 ## Commands
 
@@ -18,11 +18,13 @@ Personal portfolio of Álvaro Quintana — a static, bilingual (es/en) single pa
 ## Structure
 
 - `src/pages/` — `/` (Spanish, default locale) and `/en/`.
-- `src/components/` — one Astro component per section; `Section.astro` wraps each one.
+- `src/components/` — one Astro component per section, plus the living ruler (`Rail.astro`).
 - `src/data/` — typed content: projects, career, skills, sections, SEO and site-wide facts.
 - `src/i18n/` — `es.ts` / `en.ts` strings and the `t(lang)` helper.
 - `src/lib/` — responsive images through `astro:assets` (sharp at build time).
 - `src/scripts/` — client modules: theme, the live-ink hero and the watermark (WebGL).
+- `src/scripts/motion/` — the scroll scenes (WebGL2), loaded once the page is idle. Without
+  scripting or WebGL2, or with reduced motion or forced colours, every section is plain HTML.
 - `scripts/` — deterministic tests over `dist/`, the image-sizing math, the CSP hash helper,
   the post-build master pruning and the manual asset generators (`scripts/assets/`).
 
