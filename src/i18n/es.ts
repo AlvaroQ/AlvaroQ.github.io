@@ -31,8 +31,7 @@ export const es = {
   platformsNum: "4",
   platformsUnit: "entornos",
   platformsLabel: "ANDROID · iOS · WEB · DESKTOP",
-  builtWithTech: "Sitio construido con",
-  techName: "Astro + Tailwind CSS",
+  builtWith: "Construido con Astro, Tailwind CSS y WebGL2, sin librerías de animación",
 
   // Evolution
   careerTimeline: "Trayectoria",

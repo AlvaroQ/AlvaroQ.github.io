@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/animations.css';
+import Footer from '../components/Footer.astro';
 import { t, type Lang } from '../i18n';
 import { jsonLd } from '../data/seo';
 import { responsive } from '../lib/images';
@@ -94,9 +95,7 @@ const altURL = new URL(altPath, Astro.site);
     <slot />
   </main>
 
-  <footer class="relative z-10 border-t border-(--line) px-6 py-8 text-center font-mono text-[11px] tracking-[0.08em] text-(--ink-muted)">
-    <p>&copy; {new Date().getFullYear()} Álvaro Quintana · {strings.builtWithTech} {strings.techName}</p>
-  </footer>
+  <Footer strings={strings} />
 
   <script src="../scripts/theme.js"></script>
 </body>

@@ -719,6 +719,18 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
+const FOOTER = {
+  es: 'Construido con Astro, Tailwind CSS y WebGL2, sin librerías de animación',
+  en: 'Built with Astro, Tailwind CSS and WebGL2, without animation libraries',
+};
+for (const [lang, root] of Object.entries(dom)) {
+  test(`${lang}: the footer signs the page and says what it is built with, with no links`, () => {
+    const lines = root.querySelectorAll('footer p').map((p) => p.textContent.trim());
+    assert.deepEqual(lines, [`© ${new Date().getFullYear()} Álvaro Quintana`, FOOTER[lang]]);
+    assert.equal(root.querySelectorAll('footer a').length, 0);
+  });
+}
+
 test('content is only hidden or pinned once the scenes run (html.gl)', () => {
   const css = [...walk(dist).filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')), ...Object.values(html).map((src) => (src.match(/<style[^>]*>[\s\S]*?<\/style>/g) ?? []).join('\n'))].join('\n');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
