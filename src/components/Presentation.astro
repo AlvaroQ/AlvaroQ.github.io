@@ -1,160 +1,157 @@
 ---
+// About: the biography beside the portrait. scripts/motion adds the drops that develop the photo
+// over its ink blot (portrait.ts) and inks the text at reading pace (reading.ts).
 import type { Strings } from '../i18n';
 import { responsive } from '../lib/images';
-// Same files as the Projects ripple (Vite emits them once); imported by URL on the first hover.
-import rippleModule from '../scripts/project-ripple.js?url';
-import rippleShader from '../scripts/ripple-shader.js?url';
-import rippleColor from '../scripts/ink-color.js?url';
-import Section from './Section.astro';
+import { sectionById } from '../data/sections';
+import SectionHeading from './SectionHeading.astro';
 
 interface Props {
   strings: Strings;
 }
 
 const { strings } = Astro.props;
-// Painted portrait width = frame width - 26 px (12 px padding + 1 px border per side). From lg the
-// frame floats at clamp(320px, 34vw, 440px); below lg it caps at 320 px and shrinks with the
-// viewport (24 px side gutters).
-const portraitWidths = [300, 450, 600, 900, 1200];
-// Light theme: the photo as shot. Dark theme: the same photo cut out (transparent backdrop, made
-// with macOS Vision subject lifting), so the frame's paper shows instead of the studio white.
-// The hidden one is display:none and lazy, so the browser only downloads it if the theme changes.
-const portraits = [
-  { image: await responsive('profile/portrait.jpg', portraitWidths), variant: 'portrait-photo' },
-  { image: await responsive('profile/portrait-cutout.webp', portraitWidths), variant: 'portrait-cutout' },
-];
-// 5 % over the painted width: at 390@3× the exact slot landed at ×1.02 of the chosen file.
-const portraitSizes = '(min-width: 1024px) min(435px, calc((34vw - 26px) * 1.05)), min(309px, calc((100vw - 74px) * 1.05))';
+// The photo cut out of its studio backdrop (macOS Vision subject lifting), in both themes: the blot
+// is its background. It peeks out under the hero on phones: low priority keeps it behind the LCP text.
+// Half the height of the screen from lg, about a third below: the text is the main thing here.
+const portrait = await responsive('profile/portrait-cutout.webp', [300, 450, 600, 900, 1200]);
+const portraitSizes = '(min-width: 1024px) min(40vh, 420px), min(30vh, 60vw)';
 const bio = [strings.bioP1, strings.bioP2, strings.bioP3];
 ---
 
-<Section id="about" strings={strings} subtitle={strings.jobTitle}>
-
-    <!-- Text on the left, portrait floated to the right from lg: once the portrait ends, the
-         bio flows across the full width below it -->
-    <div class="about-flow">
-      <!-- Portrait: 4:5 crop on small screens (shorter), 3:4 from lg -->
-      <!-- Water scope: the Projects ripple over the whole frame, photo included -->
-      <figure class="portrait animate-on-scroll" data-water-module={rippleModule} data-water-shader={rippleShader} data-water-color={rippleColor}>
-        {portraits.map(({ image, variant }) => (
-          <img
-            src={image.src}
-            srcset={image.srcset}
-            sizes={portraitSizes}
-            alt={strings.portraitAlt}
-            class={`${variant} aspect-[4/5] w-full object-cover object-top lg:aspect-[3/4]`}
-            loading="lazy"
-            decoding="async"
-            width={image.width}
-            height={image.height}
-          />
-        ))}
-      </figure>
-
-      <div class="bio animate-on-scroll stagger-1 space-y-5">
-        {bio.map((html) => <p class="bio-text" set:html={html} />)}
-      </div>
+<section id="about" class="about">
+  <div class="text">
+    <SectionHeading title={strings[sectionById('about').titleKey]} subtitle={strings.jobTitle} />
+    <div class="bio">
+      {bio.map((html) => <p class="bio-text" set:html={html} />)}
     </div>
-</Section>
+  </div>
+  <div class="side">
+    <figure class="portrait">
+      <img
+        src={portrait.src}
+        srcset={portrait.srcset}
+        sizes={portraitSizes}
+        width={portrait.width}
+        height={portrait.height}
+        alt={strings.portraitAlt}
+        loading="lazy"
+        fetchpriority="low"
+        decoding="async"
+      />
+    </figure>
+  </div>
+</section>
 
 <style>
-  .about-flow {
-    display: flow-root;
+  .about {
+    display: grid;
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+    padding-block: 14vh 9vh;
   }
 
-  /* Own stacking context so the ripple canvas paints over the frame and the photo, nothing else */
+  .text {
+    display: grid;
+    gap: 22px;
+  }
+
+  .side {
+    order: -1;
+  }
+
   .portrait {
     position: relative;
     isolation: isolate;
-    padding: 12px;
-    border: 1px solid var(--line);
-    background: var(--paper-2);
-    max-width: 320px;
-    margin-bottom: 2.5rem;
+    width: min(68%, 30vh);
+    aspect-ratio: 3 / 4;
+    margin-inline: auto;
   }
 
-  /* One portrait per theme (the dark default shows the cut-out) */
-  .portrait-photo {
-    display: none;
-  }
-
-  /* The cut-out has no studio backdrop: the page paper behind it sets the photo apart from the
-     lighter frame band (--paper-2) around it */
-  .portrait-cutout {
+  .portrait img {
     display: block;
-    background: var(--paper);
-  }
-
-  :global(html.light) .portrait-photo {
-    display: block;
-  }
-
-  :global(html.light) .portrait-cutout {
-    display: none;
-  }
-
-  /* Created by src/scripts/project-ripple.js; above the photo, it ignores the pointer */
-  .portrait :global(.ripple-canvas) {
-    position: absolute;
-    top: 0;
-    left: 0;
     width: 100%;
-    z-index: 1;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 300ms var(--ease-ink);
+    height: 100%;
+    /* The shoulders dissolve into the page; portrait.ts paints the same fades */
+    mask: linear-gradient(#000 86%, transparent), linear-gradient(90deg, #000 90%, transparent);
+    mask-composite: intersect;
   }
 
-  .portrait :global(.ripple-canvas.is-on) {
-    opacity: 1;
+  /* Plain version of the ink blot, until the living one is painted */
+  .portrait::before {
+    content: "";
+    position: absolute;
+    inset: 4% -6% 14%;
+    z-index: -1;
+    border-radius: 58% 42% 47% 53% / 52% 46% 54% 48%;
+    background: linear-gradient(160deg, var(--ink-2), var(--accent));
   }
 
-  /* From lg the portrait floats right at the width it had as a grid column; the bio wraps it */
-  @media (min-width: 1024px) {
+  :global(.gl) .portrait::before {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .about {
+      grid-template-columns: min(56%, 690px) minmax(0, 1fr); /* under 80 characters a line */
+    }
+
+    .side {
+      order: 0;
+      align-self: stretch;
+    }
+
     .portrait {
-      float: right;
-      width: clamp(320px, 34vw, 440px);
-      max-width: none;
-      margin: 0 0 2rem 3rem;
+      position: sticky;
+      top: 11vh;
+      width: min(88%, 40vh, 420px);
     }
   }
 
   .bio {
-    font-family: var(--font-ui);
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--ink-muted);
+    --unread: 78%;
+    display: grid;
+    gap: 22px;
+    max-width: 690px;
+    font-size: 18px;
+    line-height: 1.68;
   }
 
-  /* Lead paragraph: larger and in full ink so the bio has an entry point */
-  .bio-text:first-child {
-    font-size: clamp(18px, 1.5vw, 20px);
-    line-height: 1.55;
+  :global(html.light) .bio {
+    --unread: 85%;
+  }
+
+  .bio :global(strong) {
+    font-weight: 700;
+  }
+
+  .bio :global(.word) {
+    white-space: nowrap; /* "B-FY" stays in one piece */
+  }
+
+  /* Words waiting for the reader, still at AA contrast; the key facts take the second ink */
+  :global(.gl) .bio :global(.word) {
+    color: color-mix(in srgb, var(--ink-muted) var(--unread), var(--paper));
+    transition: color 0.5s var(--ease-ink);
+  }
+
+  :global(.gl) .bio :global(.word.read) {
     color: var(--ink);
   }
-</style>
 
-<script>
-  // Lazy like the Projects ripple: nothing is fetched until the mouse first enters the photo.
-  const water = document.querySelector<HTMLElement>('[data-water-module]');
-  const off = ['(pointer: coarse)', '(prefers-reduced-motion: reduce)', '(forced-colors: active)'].some((q) => matchMedia(q).matches);
-
-  if (water && !off) {
-    const { waterModule, waterShader, waterColor } = water.dataset;
-
-    const first = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      water.removeEventListener('pointerenter', first);
-      Promise.all([waterModule, waterShader, waterColor].map((url) => import(/* @vite-ignore */ url as string)))
-        .then(([mod, shader, color]) => {
-          const ripple = mod as typeof import('../scripts/project-ripple.js');
-          return ripple.init(water, { shader, color }, ripple.PORTRAIT_LOOK);
-        })
-        .catch(() => null)
-        .then((fx) => {
-          if (fx && water.matches(':hover')) fx.start();
-        });
-    };
-    water.addEventListener('pointerenter', first);
+  :global(.gl) .bio :global(strong .word.read) {
+    color: var(--ink-2);
   }
-</script>
+
+  @media (pointer: coarse) {
+    :global(.gl) .bio :global(.word) {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .portrait::before {
+      display: none;
+    }
+  }
+</style>

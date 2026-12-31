@@ -83,8 +83,6 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(strings.ema
   /* Same column as the sections */
   .hero-inner {
     width: 100%;
-    max-width: calc(var(--content) + var(--gutter-l) + var(--gutter-r));
-    margin-inline: auto;
     padding: 128px var(--gutter-r) 72px var(--gutter-l);
     display: grid;
     gap: 22px;
@@ -93,8 +91,7 @@ const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(strings.ema
     /* The watermark hangs from this right edge, next to the titles */
     @variant rail {
       width: auto;
-      max-width: none;
-      margin-inline: 0 calc(clamp(90px, 90px + (100vw - 1024px) * 0.24, 190px) + var(--spare));
+      margin-inline-end: calc(clamp(90px, 90px + (100vw - 1024px) * 0.24, 190px) + var(--spare));
       padding-inline-end: 0;
     }
   }

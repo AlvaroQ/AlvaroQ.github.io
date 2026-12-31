@@ -302,17 +302,15 @@ for (const [lang, root] of Object.entries(dom)) {
     const titles = root.querySelectorAll('article.card h3 button').map((b) => b.textContent.trim());
     assert.deepEqual(titles.slice(0, 6), ['acta-minutes', 'invirtiendo', 'Briefing Mundial', 'Chart Analyzer', 'Adivina Perro', 'RAG Chatbot']);
     assert.ok(!html[lang].includes('Cartera Investing'), 'old project name still on the page');
-    const first = root.querySelector('article.card .label-ui span').textContent.replace(/\s+/g, ' ').trim();
-    assert.match(first, new RegExp(`01 / ${String(PROJECTS).padStart(2, "0")}$`));
   });
 
-  test(`${lang}: Chart Analyzer is a live featured project on its new deployment, RAG Chatbot is compact`, () => {
+  test(`${lang}: Chart Analyzer is a live featured sheet on its new deployment, RAG Chatbot is in the list`, () => {
     const cards = root.querySelectorAll('article.card');
     const byTitle = (title) => cards.find((c) => c.querySelector('h3 button')?.textContent.trim() === title);
     const chart = byTitle('Chart Analyzer');
-    assert.ok(chart.classList.contains('card-feature'), 'Chart Analyzer is not a featured row');
-    assert.ok(byTitle('RAG Chatbot').classList.contains('card-compact'), 'RAG Chatbot is not in the compact grid');
-    assert.ok(chart.querySelector('.badge-live'), 'Chart Analyzer has no live badge');
+    assert.ok(chart.classList.contains('sheet'), 'Chart Analyzer is not a sheet');
+    assert.ok(byTitle('RAG Chatbot').closest('.rows'), 'RAG Chatbot is not in the list');
+    assert.ok(chart.querySelector('.status.live'), 'Chart Analyzer has no live status');
     assert.ok(chart.toString().includes('href="https://chart-analyzer-and-stock-news.vercel.app/"'), 'new demo URL missing');
     assert.ok(chart.toString().includes('href="https://github.com/AlvaroQ/chart-analyzer-and-stock-news"'), 'GitHub link missing');
     assert.ok(!html[lang].includes('project-ia-three.vercel.app'), 'old demo URL still on the page');
@@ -323,21 +321,26 @@ for (const [lang, root] of Object.entries(dom)) {
     const withChat = cards.filter((c) => c.querySelector('[data-action="open-chat"]')).map((c) => c.querySelector('h3 button').textContent.trim());
     assert.deepEqual(withChat, ['RAG Chatbot']);
     const chart = cards.find((c) => c.querySelector('h3 button')?.textContent.trim() === 'Chart Analyzer');
-    assert.doesNotMatch(chart.querySelector('.card-action, .more')?.parentNode.textContent ?? '', lang === 'es' ? /Pruébalo/ : /Try it/);
+    assert.doesNotMatch(chart.querySelector('.actions').textContent, lang === 'es' ? /Pruébalo/ : /Try it/);
   });
 
-  test(`${lang}: the first five projects are featured rows and the sixth opens the compact grid`, () => {
+  test(`${lang}: the first four projects are sheets and the others share the list, NFC Document Reader included`, () => {
     const cards = root.querySelectorAll('article.card');
     assert.equal(cards.length, PROJECTS);
-    cards.slice(0, 5).forEach((c, i) => assert.ok(c.classList.contains('card-feature'), `card ${i + 1} is not featured`));
-    assert.ok(cards[5].classList.contains('card-compact'), 'card 6 is not compact');
-    assert.equal(root.querySelectorAll('article.card-compact').length, PROJECTS - 5);
+    assert.deepEqual(root.querySelectorAll('.sheets article.sheet'), cards.slice(0, 4));
+    assert.deepEqual(root.querySelectorAll('.more-projects .rows article.card'), cards.slice(4));
+    assert.ok(cards.slice(4).some((c) => c.querySelector('[data-open-case="nfc-document-reader"]')));
+    // The shared preview repeats their covers in the same order and is decoration
+    const stem = (img) => img.getAttribute('src').match(/\/_astro\/([\w-]+)\./)?.[1];
+    const slot = root.querySelector('.more-projects .slot');
+    assert.equal(slot.getAttribute('aria-hidden'), 'true');
+    assert.deepEqual(slot.querySelectorAll('img').map(stem), cards.slice(4).map((c) => stem(c.querySelector('.media img'))));
   });
 
   test(`${lang}: Briefing Mundial is a live project with no external links`, () => {
     const card = root.querySelectorAll('article.card').find((c) => c.querySelector('h3 button')?.textContent.trim() === 'Briefing Mundial');
     assert.ok(card, 'Briefing Mundial card missing');
-    assert.ok(card.querySelector('.badge-live'), 'no live badge');
+    assert.ok(card.querySelector('.status.live'), 'no live status');
     assert.equal(card.querySelectorAll('a[href]').length, 0, 'card links out');
     assert.equal(root.querySelectorAll('template[data-case="briefing-mundial"]').length, 1);
   });
@@ -387,29 +390,8 @@ test('personal notes and pasted images are not published', () => {
   assert.deepEqual(stray, []);
 });
 
-// Project ripple (project-ripple T2): the effect is imported by URL on the first hover only.
-const RIPPLE_ATTRS = ['data-ripple-module', 'data-ripple-shader', 'data-ripple-color'];
-
 for (const [lang, root] of Object.entries(dom)) {
-  test(`${lang}: the ripple scope wraps every project card and names its lazy modules`, () => {
-    const scopes = root.querySelectorAll('[data-ripple-module]');
-    assert.equal(scopes.length, 1);
-    assert.equal(scopes[0].querySelectorAll('article.card').length, PROJECTS);
-    for (const attr of RIPPLE_ATTRS) {
-      const url = scopes[0].getAttribute(attr);
-      assert.match(url ?? '', /^\/_astro\/.+\.js$/, attr);
-      assert.ok(existsSync(dist + url.slice(1)), `${attr}: ${url} not emitted`);
-    }
-  });
-
-  test(`${lang}: no ripple code is requested on the initial load`, () => {
-    const scope = root.querySelector('[data-ripple-module]');
-    const urls = RIPPLE_ATTRS.map((a) => scope.getAttribute(a));
-    const requested = [
-      ...root.querySelectorAll('script[src]').map((s) => s.getAttribute('src')),
-      ...root.querySelectorAll('link[href]').map((l) => l.getAttribute('href')),
-    ];
-    for (const url of urls) assert.ok(!requested.includes(url), `${url} is loaded eagerly`);
+  test(`${lang}: inline scripts have no static imports`, () => {
     const inline = root.querySelectorAll('script:not([src])').map((s) => s.textContent).join('\n');
     assert.doesNotMatch(inline, /import\s*[{*\w][^(]*from|import\s*["']/, 'an inline script has a static import');
   });
@@ -421,9 +403,8 @@ for (const [lang, root] of Object.entries(dom)) {
 }
 
 test('modules imported by URL have no static imports (they are emitted raw)', () => {
-  const scope = dom.es.querySelector('[data-ripple-module]');
-  const modal = dom.es.querySelector('dialog#project-modal')?.getAttribute('data-module');
-  for (const url of [...RIPPLE_ATTRS.map((a) => scope.getAttribute(a)), modal]) {
+  for (const dialog of ['project-modal', 'chat-dialog']) {
+    const url = dom.es.querySelector(`dialog#${dialog}`).getAttribute('data-module');
     const src = read(url.slice(1));
     assert.doesNotMatch(src, /^\s*import\s/m, url);
   }
@@ -436,54 +417,17 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 }
 
-// Full-width ripple without images (project-ripple L6).
-for (const [lang, root] of Object.entries(dom)) {
-  test(`${lang}: the ripple scope spans the whole Projects section`, () => {
-    const scope = root.querySelector('[data-ripple-module]');
-    assert.equal(scope.querySelector('section')?.id, 'projects');
-  });
-}
-
-test('the ripple never copies the project images', () => {
-  const src = read(dom.es.querySelector('[data-ripple-module]').getAttribute('data-ripple-module').slice(1));
-  assert.doesNotMatch(src, /texImage2D\([^)]*\b(img|image)\b/i);
-});
-
-// Portrait water (feat/content-refresh): the portrait carries its own lazy ripple scope.
-const WATER_ATTRS = ['data-water-module', 'data-water-shader', 'data-water-color'];
-for (const [lang, root] of Object.entries(dom)) {
-  test(`${lang}: the portrait image sits in a water scope that names the ripple modules lazily`, () => {
-    const scopes = root.querySelectorAll('[data-water-module]');
-    assert.equal(scopes.length, 1);
-    assert.ok(scopes[0].closest('#about figure.portrait'), 'water scope outside the portrait');
-    assert.ok(scopes[0].querySelector('img'), 'water scope without the portrait image');
-    const ripple = root.querySelector('[data-ripple-module]');
-    const requested = root.querySelectorAll('script[src]').map((s) => s.getAttribute('src'));
-    WATER_ATTRS.forEach((attr, i) => {
-      const url = scopes[0].getAttribute(attr);
-      assert.equal(url, ripple.getAttribute(RIPPLE_ATTRS[i]), `${attr} is not the Projects ripple file`);
-      assert.ok(!requested.includes(url), `${url} is loaded eagerly`);
-    });
-  });
-}
-
-// "para tema oscuro ¿podrías poner en el color del fondo en vez del blanco que incorpora la imagen?":
-// the dark theme shows a cut-out portrait (transparent backdrop) on the frame's paper; the light
-// theme keeps the original photo.
+// The portrait is the photo without its backdrop in both themes: the ink blot is its background.
 /** True when a WebP file carries an alpha channel (VP8X header with the alpha flag). */
 const webpHasAlpha = (buf) => buf.toString('ascii', 12, 16) === 'VP8X' && (buf[20] & 0x10) !== 0;
 for (const [lang, root] of Object.entries(dom)) {
-  test(`${lang}: the portrait has the photo for the light theme and a transparent cut-out for the dark one`, () => {
-    const photo = root.querySelector('#about figure.portrait img.portrait-photo');
-    const cutout = root.querySelector('#about figure.portrait img.portrait-cutout');
-    assert.ok(photo && cutout, 'missing portrait variant');
-    assert.notEqual(photo.getAttribute('src'), cutout.getAttribute('src'));
-    for (const img of [photo, cutout]) {
-      assert.equal(img.getAttribute('loading'), 'lazy');
-      assert.ok(img.getAttribute('alt'), 'portrait without alt');
-    }
-    assert.equal(cutout.getAttribute('sizes'), photo.getAttribute('sizes'));
-    for (const entry of cutout.getAttribute('srcset').split(',')) {
+  test(`${lang}: the portrait is a single lazy, transparent cut-out with its alt text`, () => {
+    const images = root.querySelectorAll('#about figure.portrait img');
+    assert.equal(images.length, 1);
+    const [img] = images;
+    assert.equal(img.getAttribute('loading'), 'lazy');
+    assert.ok(img.getAttribute('alt'), 'portrait without alt');
+    for (const entry of img.getAttribute('srcset').split(',')) {
       const url = entry.trim().split(' ')[0];
       assert.ok(webpHasAlpha(readFileSync(dist + url.slice(1))), `${url} has no alpha`);
     }
@@ -689,7 +633,7 @@ for (const [lang, root] of Object.entries(dom)) {
   });
 
   test(`${lang}: career opens with the 2011-2013 early years and TheRanking ends in 2014`, () => {
-    const periods = root.querySelectorAll('#career ol > li .label-ui').map((p) => p.textContent.trim());
+    const periods = root.querySelectorAll('#career ol > li .period').map((p) => p.textContent.trim());
     assert.equal(periods[0], '2011 — 2013');
     assert.equal(periods[1], '2013 — 2014');
   });
@@ -722,16 +666,41 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.equal(dot.getAttribute('aria-hidden'), 'true');
   });
 
-  test(`${lang}: the contact lead is followed by a prefilled email CTA, with no availability line`, () => {
-    const contactSection = root.querySelector('#contact');
-    assert.equal(contactSection.querySelector('.availability-line'), null);
-    const cta = contactSection.querySelector('a.contact-cta');
-    assert.ok(cta, 'no contact CTA');
-    assert.ok(cta.classList.contains('btn-solid'));
-    assert.equal(cta.textContent.trim(), lang === 'es' ? 'Escríbeme' : 'Email me');
-    const href = cta.getAttribute('href');
-    assert.ok(href.startsWith('mailto:alvaroquintanapalacios@gmail.com?subject='), href);
-    assert.equal(decodeURIComponent(href.split('subject=')[1]), BRAND[lang].subject);
+  test(`${lang}: the letter opens with a prefilled email, then LinkedIn and GitHub, and the address can be copied`, () => {
+    const letter = root.querySelector('#contact .letter');
+    assert.match(textOf(letter.querySelector('h2')).trim(), lang === 'es' ? /^Vivo en Madrid, ¿hablamos\?$/ : /^I live in Madrid\. Shall we talk\?$/);
+    const links = letter.querySelectorAll('a').map((a) => a.getAttribute('href'));
+    assert.ok(links[0].startsWith('mailto:alvaroquintanapalacios@gmail.com?subject='), links[0]);
+    assert.equal(decodeURIComponent(links[0].split('subject=')[1]), BRAND[lang].subject);
+    assert.deepEqual(links.slice(1), ['https://www.linkedin.com/in/alvaro-quintana-palacios/', 'https://github.com/AlvaroQ']);
+    assert.ok(letter.querySelector('a.contact-cta').textContent.includes(lang === 'es' ? 'Escríbeme' : 'Email me'));
+    const copy = letter.querySelector('button#copy-email');
+    assert.equal(copy.getAttribute('data-email'), 'alvaroquintanapalacios@gmail.com');
+    assert.ok(copy.querySelector('.sr-only').textContent.trim().length > 2, 'the copy button does not say what it does');
+    assert.ok(letter.querySelector('#email-copied[aria-live="polite"]'));
+  });
+
+  test(`${lang}: the date of the letter is left to the browser, in the page language`, () => {
+    const date = root.querySelector('#contact .date');
+    assert.equal(date.textContent.trim(), 'Madrid');
+    assert.match(date.getAttribute('data-locale'), new RegExp(`^${lang}-`));
+  });
+
+  test(`${lang}: every career stop has its seal: the company logo, or a mark without one`, () => {
+    const seals = root.querySelectorAll('#career ol > li .seal');
+    assert.equal(seals.length, 6);
+    assert.equal(seals.filter((seal) => seal.querySelector('img')).length, 4);
+    for (const seal of seals) assert.ok(seal.querySelector('img') || seal.textContent.trim(), 'empty seal');
+  });
+
+  test(`${lang}: every skill says its years and depth, and its bar is as long as the years`, () => {
+    const skills = root.querySelectorAll('#skills .skill');
+    assert.equal(skills.length, 24);
+    for (const skill of skills) {
+      const [, years, depth] = textOf(skill.querySelector('.level')).trim().match(/^(\d+) (?:años|years) (.+)$/);
+      assert.ok(depth, skill.querySelector('.name').textContent);
+      assert.equal(skill.querySelector('svg.bar').getAttribute('width'), `${((Number(years) / 13) * 100).toFixed(1)}%`);
+    }
   });
 
   test(`${lang}: the hero no longer shows the release proof line`, () => {
@@ -748,30 +717,17 @@ for (const [lang, root] of Object.entries(dom)) {
     assert.equal(root.querySelector('.hero .platforms').textContent.trim(),
       lang === 'es' ? 'agentes IA · Kotlin · KMP · Swift · CI/CD' : 'AI agents · Kotlin · KMP · Swift · CI/CD');
   });
-
-  test(`${lang}: only RAG, Lotto and NFC use their images as the ripple obstacle without a background plate`, () => {
-    const cards = root.querySelectorAll('article.card');
-    const imageOnlySlugs = ['rag-chatbot', 'lotto-scan', 'nfc-document-reader'];
-    for (const slug of imageOnlySlugs) {
-      const card = cards.find((card) => card.querySelector(`[data-open-case="${slug}"]`));
-      assert.ok(card, `${slug} card missing`);
-      const media = card.querySelector('.media');
-      assert.ok(media.querySelector('img'), `${slug} screenshot missing`);
-      assert.equal(media.getAttribute('data-ripple-image-only'), 'true', slug);
-      assert.ok(!media.classList.contains('bg-(--paper-2)'), `${slug} has a background plate`);
-    }
-    assert.equal(root.querySelectorAll('[data-ripple-image-only]').length, imageOnlySlugs.length);
-    for (const card of cards.filter((card) => !imageOnlySlugs.includes(card.querySelector('[data-open-case]').getAttribute('data-open-case')))) {
-      assert.ok(!card.querySelector('.media').hasAttribute('data-ripple-image-only'));
-    }
-  });
 }
 
-test('the scroll reveal only hides content where a script can show it again', () => {
-  const css = [...walk(dist).filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')), ...Object.values(html)].join('\n');
-  const hidden = [...css.matchAll(/\.animate-on-scroll\s*\{[^}]*opacity:\s*0/g)];
-  assert.ok(hidden.length > 0, 'no reveal rule found');
-  for (const { index } of hidden) assert.match(css.slice(Math.max(0, index - 40), index), /@media \(scripting:\s*enabled\)\s*\{\s*$/);
+test('content is only hidden or pinned once the scenes run (html.gl)', () => {
+  const css = [...walk(dist).filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')), ...Object.values(html).map((src) => (src.match(/<style[^>]*>[\s\S]*?<\/style>/g) ?? []).join('\n'))].join('\n');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
+  // Canvases and overlays that start invisible on purpose
+  const decoration = /\.(wm|fx|shade|flying|lb-|chat|rail)|canvas|dialog|lightbox|^from$|^to$|%$/;
+  const hidden = rules.filter(({ selector, body }) => /(^|;)opacity:\s*0(;|$)/.test(body) && !decoration.test(selector));
+  assert.ok(hidden.length > 0, 'no hidden states found');
+  for (const { selector } of hidden) for (const part of selector.split(',')) assert.match(part, /\.gl /, part);
+  for (const { selector, body } of rules) if (/\d{3}vh/.test(body) && /height:\s*(620|210)vh/.test(body)) assert.match(selector, /\.gl /);
 });
 
 test('hero copy is painted from the first frame (its entrance never animates opacity)', () => {

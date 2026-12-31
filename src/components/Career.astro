@@ -1,9 +1,12 @@
 ---
+// Career: one card per job with its seal, then the figures. scripts/motion/career.ts paints the brush
+// stroke through the seals: sideways in a pinned scene on wide screens, down the page elsewhere.
 import type { Lang, Strings } from '../i18n';
 import { career, type Period } from '../data/career';
-import Section from './Section.astro';
+import { sectionById } from '../data/sections';
 import { fixed } from '../lib/images';
 import { YEARS_AT_COMPANY, YEARS_IN_TECH } from '../data/site';
+import SectionHeading from './SectionHeading.astro';
 
 interface Props {
   strings: Strings;
@@ -13,124 +16,314 @@ interface Props {
 const { strings, lang } = Astro.props;
 const formatPeriod = ({ from, to }: Period) => (from === to ? String(from) : `${from} — ${to ?? strings.present}`);
 
-// Logos render at 28 CSS px; 1x/2x/3x variants keep them sharp on every DPR.
-const logos = await Promise.all(career.map((node) => (node.logo ? fixed(node.logo, 28) : null)));
+// Logos render at 50 CSS px at most; the density variants keep them sharp on every DPR.
+const logos = await Promise.all(career.map((node) => (node.logo ? fixed(node.logo, 50) : null)));
 
-const stats: { value: string; unit?: string; label: string }[] = [
+const stats: { value: string; unit: string; label: string }[] = [
   { value: `+${YEARS_IN_TECH}`, unit: strings.yearsUnit, label: strings.yearsInTechLabel },
   { value: `+${YEARS_AT_COMPANY}`, unit: strings.yearsUnit, label: strings.yearsAtBfyLabel },
   { value: strings.platformsNum, unit: strings.platformsUnit, label: strings.platformsLabel },
 ];
 ---
 
-<Section id="career" strings={strings} subtitle={strings.careerSubtitle}>
-
-    <!-- Timeline: vertical below lg, horizontal from lg -->
-    <ol class="timeline relative grid gap-10 lg:grid-cols-6 lg:gap-6">
-      {career.map((node, i) => (
-        <li class={`entry animate-on-scroll relative stagger-${i}`}>
-          <span class="dot" aria-hidden="true"></span>
-          <div class="flex items-center gap-3">
-            <span class="logo flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-(--paper-2) font-mono text-[11px] text-(--ink-muted)">
-              {logos[i] ? (
-                <img src={logos[i].src} srcset={logos[i].srcset} alt="" class="h-7 w-7 rounded-full object-contain" loading="lazy" decoding="async" width={logos[i].width} height={logos[i].height} />
-              ) : (
-                <span aria-hidden="true">{node.icon}</span>
-              )}
-            </span>
-            <p class="label-ui text-(--ink-muted)">{formatPeriod(node.period)}</p>
+<section id="career" class="career">
+  <div class="pin">
+    <div class="lead">
+      <SectionHeading title={strings[sectionById('career').titleKey]} subtitle={strings.careerSubtitle} />
+    </div>
+    <div class="track">
+      <ol class="jobs">
+        {career.map((node, i) => {
+          const logo = logos[i];
+          return (
+            <li class="job">
+              <span class="seal">
+                {logo
+                  ? <img src={logo.src} srcset={logo.srcset} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" />
+                  : <span class="mark" aria-hidden="true">{node.mark?.[lang]}</span>}
+              </span>
+              <div class="card">
+                <p class="period">{formatPeriod(node.period)}</p>
+                <h3 class="company">{node.company[lang]}</h3>
+                <p class="role">{node.role[lang]}</p>
+                <p class="what">{node.description[lang]}</p>
+                <ul class="tags">
+                  {node.skills.map((skill) => <li class="tag">{skill}</li>)}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <dl class="stats">
+        {stats.map((stat) => (
+          <div class="stat">
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}<span class="stat-unit">{stat.unit}</span></dd>
           </div>
-          <h3 class="mt-4 font-display text-[20px] font-semibold leading-tight text-(--ink)">{node.company[lang]}</h3>
-          <p class="mt-1 text-sm font-medium text-(--ink)">{node.role[lang]}</p>
-          <p class="mt-3 text-sm leading-relaxed text-(--ink-muted)">{node.description[lang]}</p>
-          <ul class="mt-4 flex flex-wrap gap-1.5">
-            {node.skills.map((skill) => <li class="tag">{skill}</li>)}
-          </ul>
-        </li>
-      ))}
-    </ol>
-
-    <!-- Stats: large numbers, no cards -->
-    <dl class="animate-on-scroll mt-16 grid grid-cols-3 border-t border-(--line) pt-8 lg:mt-20">
-      {stats.map((stat) => (
-        <div class="stat px-2 sm:px-6">
-          <dt class="label-index order-2 mt-2 leading-snug text-(--ink-muted) max-sm:tracking-[0.08em]">{stat.label}</dt>
-          <dd class="font-display text-[clamp(40px,6vw,72px)] font-semibold leading-none text-(--ink)">
-            {stat.value}{stat.unit && <span class="stat-unit">{stat.unit}</span>}
-          </dd>
-        </div>
-      ))}
-    </dl>
-</Section>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
 
 <style>
-  /* Vertical rail below lg */
-  .timeline {
-    padding-left: 28px;
+  /* Plain form, which is also the layout of the stroke that runs down the page */
+  .career {
+    padding-block: 9vh 4vh;
   }
 
-  .timeline::before {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: 6px;
-    bottom: 6px;
-    width: 1px;
-    background: var(--line);
+  .lead {
+    margin-bottom: 54px;
   }
 
-  .dot {
+  .track {
+    position: relative;
+  }
+
+  .jobs {
+    display: grid;
+    gap: 52px;
+    list-style: none;
+  }
+
+  .job {
+    position: relative;
+    padding-left: 90px;
+  }
+
+  .card {
+    display: grid;
+    gap: 3px;
+    max-width: 46ch;
+  }
+
+  /* Seals are dark in both themes: the logos are drawn for a dark ground */
+  .seal {
     position: absolute;
-    left: -28px;
-    top: 16px;
-    width: 9px;
-    height: 9px;
-    border-radius: var(--radius-pill);
-    background: var(--paper);
-    border: 1px solid var(--accent);
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #15110E;
+    box-shadow: 0 0 0 1px rgba(241, 231, 214, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .seal img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .mark {
+    font: 700 18px var(--font-mono);
+    color: #F1E7D6;
+  }
+
+  .period {
+    font: 900 clamp(34px, 3.7vw, 54px) / 1.05 var(--font-display);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .company {
+    font: 600 23px/1.2 var(--font-display);
+    color: var(--ink);
+  }
+
+  .role {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .what {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    list-style: none;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
   }
 
   .stat {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding-right: 10px;
   }
 
-  /* Unit after a figure ("4 entornos"): same face, smaller and in italics */
+  .stat dt {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .stat dd {
+    font: 900 clamp(42px, 5vw, 76px) / 1 var(--font-display);
+    color: var(--ink);
+  }
+
   .stat-unit {
-    margin-left: 0.25em;
-    font-size: 0.4em;
+    display: block;
+    font-size: 18px;
     font-style: italic;
     font-weight: 400;
     color: var(--ink-2);
   }
 
-  .stat + .stat {
-    border-left: 1px solid var(--line);
+  /* Before the brush reaches them */
+  .card,
+  .seal,
+  .stats {
+    transition: opacity 0.7s var(--ease-ink), filter 0.7s var(--ease-ink), translate 0.7s var(--ease-ink);
   }
 
-  .stat:first-child {
-    padding-left: 0;
+  :global(.gl) .job:not(:global(.on)) .card {
+    opacity: 0;
+    translate: 0 26px;
   }
 
-  /* Horizontal rail from lg */
-  @media (min-width: 1024px) {
-    .timeline {
-      padding-left: 0;
-      padding-top: 28px;
+  :global(.gl) .seal:not(:global(.on)),
+  :global(.gl) .stats:not(:global(.on)) {
+    opacity: 0;
+  }
+
+  @media (pointer: fine) {
+    :global(.gl) .job:not(:global(.on)) .card {
+      filter: blur(10px);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    :global(html:not(.gl)) .jobs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 56px 32px;
     }
 
-    .timeline::before {
-      left: 0;
-      right: 0;
-      top: 4px;
-      bottom: auto;
-      width: auto;
+    :global(html:not(.gl)) .job {
+      padding: 84px 0 0;
+    }
+  }
+
+  /* Pinned scene: 620vh of scroll drive the track sideways */
+  @media (min-width: 64rem) and (min-height: 37.5rem) {
+    :global(.gl) .career {
+      height: 620vh;
+      padding: 0;
+    }
+
+    :global(.gl) .pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: clip;
+    }
+
+    :global(.gl) .lead {
+      position: absolute;
+      left: var(--gutter-l);
+      bottom: 34px;
+      z-index: 2;
+      max-width: 420px;
+      margin: 0;
+    }
+
+    @media (max-height: 47rem) {
+      :global(.gl) .lead {
+        bottom: 18px;
+        max-width: none;
+      }
+    }
+
+    /* The ruler already shows the title */
+    :global(.gl) .lead :global(h2) {
+      position: absolute;
+      width: 1px;
       height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
-    .dot {
+    :global(.gl) .track {
+      position: absolute;
       left: 0;
-      top: -28px;
+      top: 0;
+      height: 100%;
+      will-change: transform;
+    }
+
+    :global(.gl) .job {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 310px;
+      padding: 0;
+    }
+
+    /* 84px from the card to the axis of the stroke, on the first letters of the card */
+    :global(.gl) .seal {
+      left: 4px;
+      top: calc(100% + 44px);
+      width: 80px;
+      height: 80px;
+    }
+
+    :global(.gl) .seal img {
+      width: 50px;
+      height: 50px;
+    }
+
+    :global(.gl) .stats {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: flex;
+      gap: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      translate: 0 -50%;
+    }
+
+    :global(.gl) .stat {
+      width: max-content;
+      max-width: 190px;
+      padding: 0;
+    }
+
+    :global(.gl) .stat dd {
+      white-space: nowrap;
+    }
+
+    :global(.gl) .stat-unit {
+      display: inline;
+      margin-left: 0.25em;
+      font-size: 0.36em;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .seal {
+      border: 1px solid CanvasText;
     }
   }
 </style>

@@ -1,5 +1,5 @@
 ---
-// Section wrapper: anchor id, container and the heading from src/data/sections.ts.
+// Section wrapper: anchor id and the heading from src/data/sections.ts.
 import type { Strings } from '../i18n';
 import { sectionById, type SectionId } from '../data/sections';
 import SectionHeading from './SectionHeading.astro';
@@ -11,12 +11,11 @@ interface Props {
 }
 
 const { id, strings, subtitle } = Astro.props;
-const section = sectionById(id);
 ---
 
-<section id={id}>
-  <div class="section-container">
-    <SectionHeading title={strings[section.titleKey]} subtitle={subtitle} />
-    <slot />
+<section id={id} class="py-[clamp(64px,12vh,128px)]">
+  <div class="mb-10 lg:mb-13">
+    <SectionHeading title={strings[sectionById(id).titleKey]} subtitle={subtitle} />
   </div>
+  <slot />
 </section>

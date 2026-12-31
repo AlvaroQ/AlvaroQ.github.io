@@ -2,9 +2,8 @@
 // Keys are paths relative to src/assets, e.g. 'projects/rag-chatbot.webp'.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { fitFor, sizesFor, thumbSizes, type MediaLayout, type ThumbLayout } from './media';
-
-export { fitFor, PORTRAIT_RATIO, type MediaLayout, type Slot } from './media';
+import type { Project } from '../data/projects';
+import { coverSizes, fitFor, thumbSizes, type CoverBox, type ThumbLayout } from './media';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/**/*.{png,jpg,jpeg,webp}', { eager: true });
 
@@ -37,7 +36,7 @@ export async function fixed(key: string, width: number): Promise<ResponsiveImage
   return { src: img.src, srcset: img.srcSet.attribute, width, height: Math.round((width * meta.height) / meta.width) };
 }
 
-const MEDIA_WIDTHS = [400, 600, 800, 1000, 1200, 1440];
+const COVER_WIDTHS = [400, 600, 800, 1000, 1200, 1440];
 const MODAL_WIDTHS = [480, 800, 1200, 1600];
 /** Thumbnail cells of the case modal (ProjectModal/ProjectCase styles): keep in sync with the CSS. */
 const MODAL_THUMBS: ThumbLayout = {
@@ -49,12 +48,12 @@ const MODAL_THUMBS: ThumbLayout = {
   stripWidth: 'calc((100vw - 120px) / 3)',
 };
 
-/** Card media: responsive variants, cover/contain decision, `sizes` and the contain cap. */
-export async function mediaFor(key: string, layout: MediaLayout) {
+/** Cover of a project: its own artwork or, without it, the first screenshot of the case. */
+export async function coverFor({ slug, cover, caseStudy }: Project, box: CoverBox) {
+  const key = cover ?? caseStudy.screenshots[0];
+  if (!key) throw new Error(`Project without a cover: ${slug}`);
   const meta = asset(key);
-  const fit = fitFor(meta, layout.slots);
-  const img = await responsive(key, MEDIA_WIDTHS);
-  return { ...img, fit, ...sizesFor(meta, layout, fit) };
+  return { ...(await responsive(key, COVER_WIDTHS)), fit: fitFor(meta), sizes: coverSizes(meta, box) };
 }
 
 /** Case-study screenshot: the largest variant feeds the lightbox, the srcset the thumbnail. */

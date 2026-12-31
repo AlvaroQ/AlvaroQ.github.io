@@ -19,7 +19,7 @@ export const sections: SectionDef[] = [
   { id: 'projects', navKey: 'navProjects', titleKey: 'latestAiProjects' },
   { id: 'opensource', titleKey: 'openSourceTitle' },
   { id: 'skills', navKey: 'navSkills', titleKey: 'skillsMatrix' },
-  { id: 'contact', navKey: 'navContact', titleKey: 'connect' },
+  { id: 'contact', navKey: 'navContact', titleKey: 'contactLead' },
 ];
 
 /** Navigation entries: the hero first, then every section. */

@@ -12,7 +12,8 @@ export interface CareerNode {
   role: Localized;
   description: Localized;
   skills: string[];
-  icon?: string;
+  /** Text of the seal when there is no logo. */
+  mark?: Localized;
   /** Image key relative to src/assets, e.g. "logos/logo_bfy.png". */
   logo?: string;
 }
@@ -27,7 +28,7 @@ export const career: CareerNode[] = [
       en: "First web and Android projects and freelance work for clients."
     },
     skills: ["Android", "Java", "Web"],
-    icon: "11",
+    mark: { es: "</>", en: "</>" },
   },
   {
     company: { es: "TheRanking", en: "TheRanking" },
@@ -38,7 +39,6 @@ export const career: CareerNode[] = [
       en: "Cross-platform development with Titanium. Built startup apps with social integrations."
     },
     skills: ["Titanium", "Java", "REST APIs", "Git"],
-    icon: "TR",
     logo: "logos/logo_theranking.png"
   },
   {
@@ -50,7 +50,6 @@ export const career: CareerNode[] = [
       en: "Santander Bank projects: biometric signature, face recognition, voice commands, NFC."
     },
     skills: ["Android", "Biometrics", "voice commands", "Security"],
-    icon: "TM",
     logo: "logos/logo_talento.png"
   },
   {
@@ -62,7 +61,6 @@ export const career: CareerNode[] = [
       en: "On-site in Milton Keynes. Retail & Business apps with Kotlin, NFC, OCR, geolocation."
     },
     skills: ["Kotlin", "NFC", "OCR", "MVP"],
-    icon: "UK",
     logo: "logos/logo_santander_uk.png"
   },
   {
@@ -74,7 +72,6 @@ export const career: CareerNode[] = [
       en: "Passwordless IDaaS platform against identity fraud. I lead the SDKs and apps on Android, iOS and desktop with KMP, and an AI agent-driven release flow."
     },
     skills: ["KMP", "iOS", "Appium", "AI agents"],
-    icon: "BF",
     logo: "logos/logo_bfy.png"
   },
   {
@@ -86,6 +83,6 @@ export const career: CareerNode[] = [
       en: "Shipped apps with LLMs and agents: local AI meeting minutes, market analysis and on-device vision."
     },
     skills: ["Claude", "LangChain", "MCP", "RAG"],
-    icon: "AI",
+    mark: { es: "IA", en: "AI" },
   }
 ];

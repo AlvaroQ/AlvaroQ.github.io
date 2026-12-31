@@ -81,5 +81,32 @@ const items = navItems.map(({ id, navKey }) => ({ id, label: strings[navKey] }))
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    const pill = nav.querySelector('.nav-pill');
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('.nav-link')];
+    // On phones the pill scrolls sideways: keep the active link in view.
+    const reveal = (link: HTMLElement) => {
+      if (!pill || pill.scrollWidth <= pill.clientWidth) return;
+      const box = pill.getBoundingClientRect();
+      const { left, right } = link.getBoundingClientRect();
+      if (left >= box.left + 12 && right <= box.right - 20) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pill.scrollBy({ left: left - box.left - 16, behavior: reduced ? 'auto' : 'smooth' });
+    };
+    // The active section is the one crossing a line just above the middle of the screen. A section
+    // without a link (open source) leaves the previous one active.
+    const observer = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        const active = isIntersecting && links.find((link) => link.hash === `#${target.id}`);
+        if (!active) continue;
+        for (const link of links) {
+          link.classList.toggle('active', link === active);
+          if (link === active) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+        reveal(active);
+      }
+    }, { rootMargin: '-45% 0px -54% 0px' }); // 1 % tall: a zero-height line is lost to rounding on some phones
+    document.querySelectorAll('section[id]').forEach((section) => observer.observe(section));
   }
 </script>
