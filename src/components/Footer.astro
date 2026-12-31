@@ -10,7 +10,7 @@ const { strings } = Astro.props;
 
 <footer>
   <div class="inner">
-    <p class="name">&copy; {new Date().getFullYear()} {strings.name}</p>
+    <p class="name">&copy; <span data-current-year>{new Date().getFullYear()}</span> {strings.name}</p>
     <p>{strings.builtWith}</p>
   </div>
 </footer>
@@ -39,3 +39,9 @@ const { strings } = Astro.props;
     color: var(--ink);
   }
 </style>
+
+<script>
+  // The site may go months without a deploy: the year is the visitor's, like the date of the letter.
+  const year = document.querySelector('[data-current-year]');
+  if (year) year.textContent = String(new Date().getFullYear());
+</script>

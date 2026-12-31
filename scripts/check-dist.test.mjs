@@ -728,6 +728,8 @@ for (const [lang, root] of Object.entries(dom)) {
     const lines = root.querySelectorAll('footer p').map((p) => p.textContent.trim());
     assert.deepEqual(lines, [`© ${new Date().getFullYear()} Álvaro Quintana`, FOOTER[lang]]);
     assert.equal(root.querySelectorAll('footer a').length, 0);
+    // The browser keeps the year current, like the date of the letter; the built one is the fallback
+    assert.match(root.querySelector('footer [data-current-year]')?.textContent ?? '', /^\d{4}$/);
   });
 }
 
