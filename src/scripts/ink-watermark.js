@@ -6,11 +6,11 @@
 // Fallbacks: no WebGL / init error → nothing (the hero as before);
 // reduced motion → one static resting frame; paused ink → no automatic sweep.
 import { token } from './ink-color.js';
+import { isPaused, onPauseChange } from './pause.ts';
 
 const SWEEP_MS = 2000;
 /** Paused ink: the frozen watermark has no moving light to reveal it, so its resting relief is stronger. */
 const PAUSED_REST_BOOST = 2.6;
-const INK_KEY = 'portfolio_ink';
 
 const VERTEX_SHADER = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT_SHADER = `precision mediump float;
@@ -66,10 +66,6 @@ function loadImage(url) {
   });
 }
 
-function inkPaused() {
-  try { return localStorage.getItem(INK_KEY) === 'off'; } catch { return false; }
-}
-
 function setup(hero) {
   const clip = hero.querySelector('.wm-clip');
   const canvas = hero.querySelector('canvas.wm');
@@ -79,7 +75,7 @@ function setup(hero) {
 
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   // Paused with the ink name: no sweep, pointer, touch or tilt; the light stays at rest.
-  let paused = inkPaused();
+  let paused = isPaused();
   const coarse = matchMedia('(pointer: coarse)').matches;
   const s = {
     U: {}, ready: false, raf: 0, frames: 0, reason: '', texW: 0,
@@ -322,9 +318,9 @@ function setup(hero) {
     }, 100);
   }).observe(hero);
   document.addEventListener('themechange', () => { readTheme(); request(); });
-  // The ink pause button (ink-signature.js) also fixes the watermark at its resting light.
-  document.addEventListener('inkpause', (e) => {
-    paused = e.detail.paused;
+  // The pause switch also fixes the watermark at its resting light.
+  onPauseChange((value) => {
+    paused = value;
     s.hasTarget = false;
     if (!s.ready) return;
     if (paused || RM.matches) staticFrame();

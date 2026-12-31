@@ -7,7 +7,6 @@ export const es = {
   skipLink: "Saltar al contenido",
   portraitAlt: "Álvaro Quintana, AI Engineer con base mobile, en Madrid",
   ogImageAlt: "Álvaro Quintana en tinta sobre papel oscuro: AI Engineer con base mobile, en Madrid",
-  location: "Madrid, España",
 
   // Header (ink signature hero)
   name: "Álvaro Quintana",
@@ -32,8 +31,7 @@ export const es = {
   platformsNum: "4",
   platformsUnit: "entornos",
   platformsLabel: "ANDROID · iOS · WEB · DESKTOP",
-  builtWithTech: "Sitio construido con",
-  techName: "Astro + Tailwind CSS",
+  builtWith: "Construido con Astro, Tailwind CSS y WebGL2, sin librerías de animación",
 
   // Evolution
   careerTimeline: "Trayectoria",
@@ -46,12 +44,12 @@ export const es = {
   // AI Projects
   latestAiProjects: "Proyectos",
   showcasingProjects: "Mis últimas aplicaciones con IA, de la idea al producto.",
-  projectLabel: "Proyecto",
+  moreProjects: "Más proyectos",
   viewCase: "Ver el caso completo",
   viewOnGithub: "Ver en GitHub",
-  liveBadge: "LIVE",
+  liveStatus: "En producción",
   tryIt: "Pruébalo",
-  discontinuedBadge: "Descontinuado",
+  discontinuedStatus: "Descontinuado",
 
   // Case study modal
   caseContentLabel: "Contenido del caso",
@@ -94,20 +92,21 @@ export const es = {
 
   // Skills
   skillsMatrix: "Habilidades",
+  skillsSubtitle: "Cada trazo mide los años de uso. Cuanto más seco, menos profundidad.",
   depthCore: "Núcleo",
   depthSolid: "Sólido",
   depthFamiliar: "Familiar",
-  yearsShort: "años",
 
-  // Contact
-  connect: "Contacto",
-  contactLead: "Vivo en Madrid, ¿hablamos?",
-  whoami: "$ whoami",
-  whoamiResult: "alvaro_quintana",
-  catContact: "$ cat contacto.txt",
-  emailLabel: "Email: ",
-  locationLabel: "Ubicación: ",
-  catLinks: "$ cat enlaces.txt",
+  // Contact (the letter)
+  letterPlace: "Madrid",
+  contactLead: "Vivo en Madrid,",
+  contactQuestion: "¿hablamos?",
+  contactOpen: "Abierto a puestos Senior y Staff como AI Engineer o Mobile. Trabajo en remoto.",
+  emailLabel: "Correo",
+  copy: "Copiar",
+  postmarkAbove: "MADRID · REMOTO",
+  postmarkBelow: "AI ENGINEER",
+
   // Availability: the hero chips
   availabilityLabel: "Disponibilidad",
   availableRoleShort: "Abierto a Senior/Staff",
@@ -124,7 +123,7 @@ export const es = {
 
   // Navigation
   navHome: "Inicio",
-  navAbout: "Sobre Mi",
+  navAbout: "Sobre mí",
   navCareer: "Trayectoria",
   navProjects: "Proyectos",
   navSkills: "Habilidades",

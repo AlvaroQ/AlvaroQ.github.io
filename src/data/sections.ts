@@ -19,13 +19,19 @@ export const sections: SectionDef[] = [
   { id: 'projects', navKey: 'navProjects', titleKey: 'latestAiProjects' },
   { id: 'opensource', titleKey: 'openSourceTitle' },
   { id: 'skills', navKey: 'navSkills', titleKey: 'skillsMatrix' },
-  { id: 'contact', navKey: 'navContact', titleKey: 'connect' },
+  { id: 'contact', navKey: 'navContact', titleKey: 'contactLead' },
 ];
 
 /** Navigation entries: the hero first, then every section. */
 export const navItems: { id: string; navKey: StringKey }[] = [
   { id: 'header', navKey: 'navHome' },
   ...sections.flatMap(({ id, navKey }) => (navKey ? [{ id, navKey }] : [])),
+];
+
+/** Ruler entries: the name for the hero, then every section, open source included. */
+export const railItems: { id: string; labelKey: StringKey }[] = [
+  { id: 'header', labelKey: 'name' },
+  ...sections.map(({ id, navKey, titleKey }) => ({ id, labelKey: navKey ?? titleKey })),
 ];
 
 export function sectionById(id: SectionId) {

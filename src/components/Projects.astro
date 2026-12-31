@@ -1,9 +1,10 @@
 ---
 import type { Lang, Strings } from '../i18n';
 import { projects } from '../data/projects';
+import { coverFor } from '../lib/images';
 import Section from './Section.astro';
-import ProjectCard from './ProjectCard.astro';
-import ProjectRipple from './ProjectRipple.astro';
+import ProjectRow from './ProjectRow.astro';
+import ProjectSheet from './ProjectSheet.astro';
 
 interface Props {
   strings: Strings;
@@ -11,26 +12,102 @@ interface Props {
 }
 
 const { strings, lang } = Astro.props;
-const total = String(projects.length).padStart(2, '0');
 
-// The first five projects are the editorial features; the other three fill one row of the three-column grid.
-const FEATURED = 5;
+// The first four projects are the pile of sheets; the others share the list.
+const FEATURED = 4;
 const featured = projects.slice(0, FEATURED);
 const rest = projects.slice(FEATURED);
+const previews = await Promise.all(rest.map((project) => coverFor(project, { wide: 'min(600px, 32vw)', narrow: '0px' })));
 ---
 
-<ProjectRipple>
-  <Section id="projects" strings={strings} subtitle={strings.showcasingProjects}>
-    <div class="featured border-b border-(--line)">
-      {featured.map((project, i) => (
-        <ProjectCard project={project} index={i} total={total} variant="feature" stagger={i % 3} strings={strings} lang={lang} />
-      ))}
-    </div>
+<Section id="projects" strings={strings} subtitle={strings.showcasingProjects}>
+  <div class="sheets">
+    {featured.map((project) => <ProjectSheet project={project} strings={strings} lang={lang} />)}
+  </div>
 
-    <div class="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-      {rest.map((project, i) => (
-        <ProjectCard project={project} index={FEATURED + i} total={total} variant="compact" stagger={i % 3} strings={strings} lang={lang} />
-      ))}
+  <div class="more-projects">
+    <h3 class="more-title">{strings.moreProjects}</h3>
+    <div class="cols">
+      <ul class="rows">
+        {rest.map((project) => <ProjectRow project={project} strings={strings} lang={lang} />)}
+      </ul>
+      <!-- Shared preview: only with the scenes on; every row has its own cover otherwise -->
+      <div class="slot" aria-hidden="true">
+        <figure>
+          {previews.map((cover) => (
+            <img src={cover.src} srcset={cover.srcset} sizes={cover.sizes} width={cover.width} height={cover.height} alt="" class={cover.fit} loading="lazy" decoding="async" />
+          ))}
+          <canvas></canvas>
+        </figure>
+      </div>
     </div>
-  </Section>
-</ProjectRipple>
+  </div>
+</Section>
+
+<style>
+  .more-projects {
+    padding-top: 4vh;
+  }
+
+  .more-title {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    font: 600 clamp(26px, 2.6vw, 36px) / 1.1 var(--font-display);
+    color: var(--ink);
+  }
+
+  .rows {
+    list-style: none;
+  }
+
+  .slot {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    :global(.gl) .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: clamp(24px, 3.4vw, 52px);
+    }
+
+    :global(.gl) .slot {
+      display: block;
+    }
+  }
+
+  figure {
+    position: sticky;
+    top: 24vh;
+    margin-top: 26px;
+    aspect-ratio: 16 / 10;
+    overflow: clip;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper-2);
+  }
+
+  figure img,
+  figure canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  figure canvas {
+    visibility: hidden;
+  }
+
+  figure img:not(:global(.on)) {
+    visibility: hidden;
+  }
+
+  .cover {
+    object-fit: cover;
+  }
+
+  .contain {
+    object-fit: contain;
+  }
+</style>

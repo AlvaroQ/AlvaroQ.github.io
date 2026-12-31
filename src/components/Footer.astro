@@ -1,0 +1,47 @@
+---
+import type { Strings } from '../i18n';
+
+interface Props {
+  strings: Strings;
+}
+
+const { strings } = Astro.props;
+---
+
+<footer>
+  <div class="inner">
+    <p class="name">&copy; <span data-current-year>{new Date().getFullYear()}</span> {strings.name}</p>
+    <p>{strings.builtWith}</p>
+  </div>
+</footer>
+
+<style>
+  /* Same column as the sections, so neither the line nor the text reaches the ruler */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter-l) var(--gutter-r);
+  }
+
+  .inner {
+    /* This is the end of the page: the text cannot be scrolled out from under the chat button
+       (56px wide, max(20px, --edge) from the right), so it stops 16px before it. */
+    padding-right: max(0px, max(20px, var(--edge)) + 72px - var(--gutter-r));
+    padding-block: 28px 32px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .name {
+    color: var(--ink);
+  }
+</style>
+
+<script>
+  // The site may go months without a deploy: the year is the visitor's, like the date of the letter.
+  const year = document.querySelector('[data-current-year]');
+  if (year) year.textContent = String(new Date().getFullYear());
+</script>

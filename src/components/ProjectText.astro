@@ -1,0 +1,138 @@
+---
+// Text of a project, shared by its sheet and its row. Extended link: the heading button opens the
+// case and its ::after covers the whole .card, so only the button is focusable; the actions stay above.
+import type { Lang, Strings } from '../i18n';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  strings: Strings;
+  lang: Lang;
+}
+
+const { project, strings, lang } = Astro.props;
+const { links, status } = project;
+---
+
+<div class="text">
+  <h3 class="title">
+    <button type="button" class="case-link" data-open-case={project.slug}>{project.title}</button>
+  </h3>
+  <p class="subtitle">{project.subtitle[lang]}</p>
+  <p class="desc">{project.description[lang]}</p>
+  <ul class="tags">
+    {project.techStack.map((tech) => <li class="tag">{tech}</li>)}
+  </ul>
+  <div class="actions">
+    <span class="action more" aria-hidden="true">{strings.viewCase}</span>
+    {links.github && (
+      <a href={links.github} target="_blank" rel="noopener noreferrer" class="action">{strings.viewOnGithub}<span class="sr-only">: {project.title}</span></a>
+    )}
+    {links.demo && (
+      <a href={links.demo} target="_blank" rel="noopener noreferrer" class="action">{strings.caseOpenDemo}<span class="sr-only">: {project.title}</span></a>
+    )}
+    {/* "Try it" opens the site chat, which is the RAG Chatbot itself: no other project can be tried there. */}
+    {project.slug === 'rag-chatbot' && (
+      <button type="button" class="action open-chat-btn" data-action="open-chat">{strings.tryIt}<span class="sr-only">: {project.title}</span></button>
+    )}
+    {status && <span class:list={['status', status]}>{status === 'live' ? strings.liveStatus : strings.discontinuedStatus}</span>}
+  </div>
+</div>
+
+<style>
+  .text {
+    display: grid;
+    align-content: center;
+    gap: 10px;
+  }
+
+  .title {
+    font: 600 var(--title-size, clamp(28px, 3vw, 42px)) / 1.04 var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    font: italic 400 clamp(18px, 1.4vw, 20px) / 1.35 var(--font-display);
+    text-wrap: balance;
+    color: var(--ink-2);
+  }
+
+  .desc {
+    font-size: 15.5px;
+    line-height: 1.52;
+    color: var(--ink-muted);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    list-style: none;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 18px;
+    font-size: 15px;
+  }
+
+  /* 44 px high, above the extended link */
+  .action {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    font: 600 15px var(--font-ui);
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color 0.2s var(--ease-ink);
+  }
+
+  .action:hover {
+    color: var(--ink);
+  }
+
+  /* Visual twin of the heading button: clicks go through to it */
+  .more {
+    z-index: auto;
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+
+  .status {
+    color: var(--ink-muted);
+  }
+
+  .live {
+    color: var(--ink-2);
+  }
+
+  .case-link {
+    all: unset;
+    cursor: pointer;
+    /* Transparent, so forced-colors mode still draws it; the ring is drawn by ::after */
+    outline: 2px solid transparent;
+  }
+
+  .case-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .case-link:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+</style>

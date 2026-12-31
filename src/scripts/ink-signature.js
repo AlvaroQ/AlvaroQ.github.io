@@ -5,27 +5,15 @@
 // quality 0.5; an FPS watchdog degrades once and then stops.
 import { VERTEX_SHADER, fragmentShader } from './ink-shader.js';
 import { parseColor } from './ink-color.js';
+import { isPaused, onPauseChange } from './pause.ts';
 
-const STORAGE_KEY = 'portfolio_ink';
 const PAD = 24; // canvas overflow around the name box, in CSS px (matches .fx)
 const SWIRL_LIFE = 1800; // ms
 const POINTS = 8;
 
-function readStored() {
-  try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
-}
-
-function writeStored(value) {
-  try {
-    if (value) localStorage.setItem(STORAGE_KEY, value);
-    else localStorage.removeItem(STORAGE_KEY);
-  } catch { /* storage unavailable */ }
-}
-
 function setup(hero) {
   const canvas = hero.querySelector('canvas.fx');
   const name = hero.querySelector('.ink-name');
-  const pauseBtn = hero.querySelector('.ink-pause');
   if (!canvas || !name) return null;
 
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,7 +25,7 @@ function setup(hero) {
     gl: null, prog: null, tex: null, U: {}, mask: document.createElement('canvas'),
     quality: lowEnd ? 0.5 : 1, dpr: lowEnd ? Math.min(baseDpr, 0.75) : baseDpr,
     unit: 150, cssW: 1, cssH: 1,
-    visible: false, running: false, paused: readStored() === 'off', disabled: false, lost: false,
+    visible: false, running: false, paused: isPaused(), away: false, disabled: false, lost: false,
     reason: '', frames: 0, raf: 0, last: 0, t0: 0, fps: 60, lowSince: 0,
     colors: { ink: [1, 1, 1], ink2: [1, 1, 1], accent: [1, 1, 1] },
   };
@@ -190,7 +178,6 @@ function setup(hero) {
       s.disabled = true;
       s.reason = 'watchdog: static';
       stop();
-      updateButton();
     }
   }
 
@@ -204,7 +191,6 @@ function setup(hero) {
       console.warn('[ink] frame failed', err);
       s.disabled = true;
       stop();
-      updateButton();
       return;
     }
     s.frames++;
@@ -237,18 +223,9 @@ function setup(hero) {
   }
 
   function sync() {
-    const want = !!s.gl && !s.disabled && !s.lost && !s.paused && s.visible && !document.hidden && !RM.matches;
+    const want = !!s.gl && !s.disabled && !s.lost && !s.paused && !s.away && s.visible && !document.hidden && !RM.matches;
     if (want && !s.running) start();
     else if (!want && s.running) stop();
-  }
-
-  function updateButton() {
-    if (!pauseBtn) return;
-    const usable = !!s.gl && !s.disabled && !RM.matches;
-    // Not `hidden`: its UA display:none would reflow the row when the effect starts.
-    pauseBtn.dataset.usable = String(usable);
-    pauseBtn.setAttribute('aria-pressed', String(s.paused));
-    pauseBtn.textContent = (s.paused ? pauseBtn.dataset.labelResume : pauseBtn.dataset.labelPause) || '';
   }
 
   function initGL() {
@@ -260,7 +237,7 @@ function setup(hero) {
         powerPreference: 'low-power', preserveDrawingBuffer: false,
       });
     } catch { gl = null; }
-    if (!gl) { s.disabled = true; s.reason = 'no-webgl'; updateButton(); return; }
+    if (!gl) { s.disabled = true; s.reason = 'no-webgl'; return; }
     s.gl = gl;
     try {
       setTheme();
@@ -270,13 +247,12 @@ function setup(hero) {
       s.gl = null;
       s.disabled = true;
       s.reason = 'init-failed';
-      updateButton();
       return;
     }
 
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); s.lost = true; stop(); }, false);
     canvas.addEventListener('webglcontextrestored', () => {
-      try { createResources(); s.lost = false; sync(); } catch { s.disabled = true; updateButton(); }
+      try { createResources(); s.lost = false; sync(); } catch { s.disabled = true; }
     }, false);
 
     hero.addEventListener('pointermove', onPointer, { passive: true });
@@ -291,24 +267,21 @@ function setup(hero) {
     new ResizeObserver(() => { if (s.gl && !s.lost) resize(); }).observe(canvas.parentElement || name);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (s.gl && !s.lost) drawMask(); });
 
-    updateButton();
     sync();
   }
 
-  if (pauseBtn) {
-    pauseBtn.addEventListener('click', () => {
-      s.paused = !s.paused;
-      writeStored(s.paused ? 'off' : null);
-      updateButton();
-      sync();
-      // The watermark (ink-watermark.js) freezes with the name.
-      document.dispatchEvent(new CustomEvent('inkpause', { detail: { paused: s.paused } }));
-    });
-  }
+  onPauseChange((paused) => {
+    s.paused = paused;
+    sync();
+  });
+  // The letters left for the ruler (motion/rail.ts): nothing to paint until they are back.
+  document.addEventListener('nameflight', (e) => {
+    s.away = e.detail.flying;
+    sync();
+  });
 
   RM.addEventListener('change', () => {
     if (!RM.matches) initGL();
-    updateButton();
     sync();
   });
 

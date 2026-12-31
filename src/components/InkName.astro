@@ -19,6 +19,12 @@ const lastName = rest.join(' ');
   .ink-box {
     position: relative;
     max-width: 100%;
+    transition: opacity 0.16s linear;
+  }
+
+  /* The letters are on their way to the ruler (motion/rail.ts) */
+  :global(.hero.flying) .ink-box {
+    opacity: 0;
   }
 
   /* Static layer: always painted, never transparent without its gradient. */
@@ -80,6 +86,7 @@ const lastName = rest.join(' ');
 
   @media (forced-colors: active) {
     .ink-name {
+      line-height: 1.15; /* the backplate of a word must not cover the other one */
       background: none;
       color: CanvasText;
       -webkit-text-fill-color: CanvasText;

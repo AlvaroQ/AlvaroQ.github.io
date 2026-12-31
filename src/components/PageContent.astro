@@ -1,5 +1,6 @@
 ---
 import Navigation from './Navigation.astro';
+import Rail from './Rail.astro';
 import Header from './Header.astro';
 import Presentation from './Presentation.astro';
 import Career from './Career.astro';
@@ -20,13 +21,14 @@ const strings = t(lang);
 ---
 
 <Navigation strings={strings} />
+<Rail strings={strings} />
 <Header strings={strings} lang={lang} />
 <Presentation strings={strings} />
 <Career strings={strings} lang={lang} />
 <Projects strings={strings} lang={lang} />
 <OpenSource strings={strings} lang={lang} />
 <Skills strings={strings} lang={lang} />
-<Contact strings={strings} />
+<Contact strings={strings} lang={lang} />
 
 <ProjectModal strings={strings} />
 <ChatWidget strings={strings} lang={lang} />

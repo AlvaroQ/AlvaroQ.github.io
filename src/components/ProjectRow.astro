@@ -1,0 +1,102 @@
+---
+// A project of the "more projects" list. Its cover shows here unless the shared preview of
+// Projects.astro takes over (wide screens with motion).
+import type { Lang, Strings } from '../i18n';
+import type { Project } from '../data/projects';
+import { coverFor } from '../lib/images';
+import ProjectCase from './ProjectCase.astro';
+import ProjectText from './ProjectText.astro';
+
+interface Props {
+  project: Project;
+  strings: Strings;
+  lang: Lang;
+}
+
+const { project, strings, lang } = Astro.props;
+const cover = await coverFor(project, { wide: 'min(480px, 34vw)', narrow: 'calc(100vw - 66px)' });
+---
+
+<li class="row">
+  <article class="card">
+    <div class="media">
+      <img src={cover.src} srcset={cover.srcset} sizes={cover.sizes} width={cover.width} height={cover.height} alt="" class={cover.fit} loading="lazy" decoding="async" />
+    </div>
+    <ProjectText project={project} strings={strings} lang={lang} />
+    <ProjectCase project={project} lang={lang} strings={strings} />
+  </article>
+</li>
+
+<style>
+  .row {
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .card {
+    --title-size: clamp(24px, 2.1vw, 31px);
+    position: relative;
+    display: grid;
+    gap: 16px;
+    transition: transform 0.5s var(--ease-ink);
+  }
+
+  .media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--paper-2);
+  }
+
+  .media img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover {
+    object-fit: cover;
+  }
+
+  .contain {
+    object-fit: contain;
+  }
+
+  @media (min-width: 64rem) {
+    .card {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: clamp(24px, 3.4vw, 52px);
+      align-items: center;
+    }
+
+    .media {
+      order: 2;
+    }
+
+    /* The shared preview shows the cover of the row being read */
+    :global(.gl) .card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :global(.gl) .media {
+      display: none;
+    }
+
+    /* Only the large text steps back: links and body keep their contrast */
+    .card :global(.title),
+    .card :global(.subtitle) {
+      transition: opacity 0.35s var(--ease-ink);
+    }
+
+    :global(.gl) .row:not(:global(.on)) :global(.title) {
+      opacity: 0.7;
+    }
+
+    :global(.gl) .row:not(:global(.on)) :global(.subtitle) {
+      opacity: 0.8;
+    }
+
+    :global(.gl) .row:global(.on) .card {
+      transform: translateX(10px);
+    }
+  }
+</style>

@@ -18,42 +18,112 @@ const statusLabel: Record<ContributionStatus, string> = {
 ---
 
 <Section id="opensource" strings={strings} subtitle={strings.openSourceSubtitle}>
-  <ul class="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-    {contributions.map((item, i) => (
-      <li class={`contribution animate-on-scroll stagger-${i % 3} flex flex-col border-t border-(--line) pt-6`}>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span class={`status status-${item.status} label-ui`}>{statusLabel[item.status]}</span>
-          <a href={item.repoUrl} target="_blank" rel="noopener noreferrer" class="link-grow font-mono text-xs text-(--ink)">{item.repo}</a>
+  <ul class="rows">
+    {contributions.map((item) => (
+      <li class="contribution">
+        <div class="where">
+          <a href={item.repoUrl} target="_blank" rel="noopener noreferrer" class="repo link-grow">{item.repo}</a>
           <span class="tag">{item.language}</span>
+          <span class={`status status-${item.status}`}>{statusLabel[item.status]}</span>
         </div>
-        <h3 class="mt-4 font-display text-[20px] font-semibold leading-tight text-(--ink)">{item.title[lang]}</h3>
-        <p class="mt-3 text-sm leading-relaxed text-(--ink-muted)">{item.summary[lang]}</p>
-        <ul class="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4">
-          {item.links.map((link) => (
-            <li>
-              <a href={link.url} target="_blank" rel="noopener noreferrer" class="link-grow font-mono text-xs text-(--ink-2)">{link.label}</a>
-            </li>
-          ))}
-        </ul>
+        <div class="what">
+          <h3>{item.title[lang]}</h3>
+          <p>{item.summary[lang]}</p>
+          <ul class="links">
+            {item.links.map((link) => (
+              <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
       </li>
     ))}
   </ul>
 </Section>
 
 <style>
+  /* Same rows as the list of projects */
+  .rows {
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .contribution {
+    display: grid;
+    gap: 14px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: start;
+    gap: 8px 14px;
+  }
+
+  .repo {
+    font: 600 15px var(--font-mono);
+    color: var(--ink);
+  }
+
   .status {
-    padding: 2px 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    font-size: 15px;
     color: var(--ink-muted);
   }
 
   .status-merged {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--ink-2);
   }
 
-  .status-review {
+  .what {
+    display: grid;
+    gap: 9px;
+  }
+
+  h3 {
+    font: 600 clamp(24px, 2.1vw, 31px) / 1.1 var(--font-display);
+    letter-spacing: -0.01em;
     color: var(--ink);
+  }
+
+  .what p {
+    max-width: 68ch;
+    font-size: 15.5px;
+    line-height: 1.52;
+    color: var(--ink-muted);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    text-underline-offset: 4px;
+    transition: color 0.2s var(--ease-ink);
+  }
+
+  .links a:hover {
+    color: var(--ink);
+  }
+
+  @media (min-width: 64rem) {
+    .contribution {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+      gap: clamp(24px, 3.4vw, 52px);
+    }
+
+    .where {
+      padding-top: 6px;
+    }
   }
 </style>

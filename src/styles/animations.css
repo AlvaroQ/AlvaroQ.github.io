@@ -1,34 +1,7 @@
 /* ===== MOTION SYSTEM =====
-   One easing for the whole site; every animation is disabled under
-   prefers-reduced-motion at the end of this file. */
+   One easing for the whole site; everything stops with the hero pause button and
+   under prefers-reduced-motion (end of this file). The scenes live in src/scripts/motion/. */
 /* --ease-ink is a theme token (global.css) */
-
-/* ===== SCROLL REVEAL =====
-   Fade + 24px rise. Stagger with the .stagger-N classes (multiples of 80ms): classes, not
-   inline styles, because the strict CSP blocks style attributes. */
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 600ms var(--ease-ink),
-    transform 600ms var(--ease-ink);
-  transition-delay: var(--stagger, 0ms);
-}
-
-.stagger-1 { --stagger: 80ms; }
-.stagger-2 { --stagger: 160ms; }
-.stagger-3 { --stagger: 240ms; }
-.stagger-4 { --stagger: 320ms; }
-.stagger-5 { --stagger: 400ms; }
-
-.animate-on-scroll.fade-in {
-  transform: none;
-}
-
-.animate-on-scroll.visible {
-  opacity: 1;
-  transform: none;
-}
 
 /* ===== HERO ENTRANCE =====
    eyebrow → name → headline → CTAs, 120ms apart, 700ms each.
@@ -65,23 +38,15 @@
   background-size: 100% 1px;
 }
 
-/* ===== MEDIA HOVER ZOOM (cards) ===== */
-.media-zoom img {
-  transition: transform 800ms var(--ease-ink);
-}
-
-.media-zoom:hover img {
-  transform: scale(1.03);
+/* ===== PAUSED (scripts/pause.ts) =====
+   What still depends on the scroll changes at once instead of travelling. */
+html[data-paused] main * {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
-  .animate-on-scroll {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .hero-enter,
   .hero-enter-name {
     animation: none;
@@ -89,13 +54,5 @@
 
   .link-grow {
     transition: none;
-  }
-
-  .media-zoom img {
-    transition: none;
-  }
-
-  .media-zoom:hover img {
-    transform: none;
   }
 }

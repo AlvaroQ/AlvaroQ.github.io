@@ -39,15 +39,16 @@ export interface Project {
   title: string;
   subtitle: Localized;
   description: Localized;
-  features: Localized[];
   techStack: string[];
   status?: 'live' | 'discontinued';
   links: ProjectLinks;
+  /** Artwork of the card, relative to src/assets; the first screenshot of the case by default. */
+  cover?: string;
   caseStudy: CaseStudy;
 }
 
 export const projects: Project[] = [
-  // Featured rows: acta-minutes, invirtiendo, Briefing Mundial, Chart Analyzer, Adivina Perro
+  // The first four are the pile of sheets: acta-minutes, invirtiendo, Briefing Mundial, Chart Analyzer
   {
     slug: "acta-minutes",
     title: "acta-minutes",
@@ -59,14 +60,9 @@ export const projects: Project[] = [
       es: "Una herramienta de macOS que graba las reuniones a las que te unes (Teams, Meet en el navegador, Zoom o solo el micrófono), las transcribe en local con Whisper y hace que Claude redacte un acta limpia: resumen, decisiones, tabla de acciones con responsable y fecha, y temas abiertos. Cada punto cita el segundo en que se dijo. Sin bot en la llamada y sin que el audio salga del Mac.",
       en: "A macOS tool that records the meetings you join (Teams, Meet in the browser, Zoom or just your microphone), transcribes them locally with Whisper and has Claude draft clean minutes: summary, decisions, an action table with owners and dates, and open topics. Every point cites the second it was said. No bot in the call and no audio leaving your Mac."
     },
-    features: [
-      { es: "Transcripción 100% Local", en: "100% Local Transcription" },
-      { es: "Sin Bot en la Llamada", en: "No Bot in the Call" },
-      { es: "Cada Punto Cita su Segundo", en: "Every Point Cites its Second" },
-      { es: "App de Barra de Menús", en: "Menu Bar App" }
-    ],
     techStack: ["Swift", "SwiftUI", "Core Audio", "Python", "whisper.cpp", "ffmpeg", "Claude Code"],
     links: { github: "https://github.com/AlvaroQ/acta-minutes" },
+    cover: "projects/acta-minutes-promo.webp",
     caseStudy: {
       longDescription: {
         es: "acta-minutes convierte cualquier reunión en un acta lista para compartir sin escribir una línea: grabas, cuelgas y sales con el borrador hecho.\n\n## Captura sin Bot\nUn process tap de Core Audio captura el audio de la app de la reunión, así que nadie ve un notetaker pidiendo entrar. El micrófono y la reunión se graban como dos pistas alineadas, de modo que la transcripción sabe qué dijiste tú y qué dijeron los demás.\n\n## Local Primero\nGrabación, transcripción y audio se quedan en el Mac: whisper.cpp transcribe en local y solo el texto de la transcripción va a Claude. Con el modo solo local, ni eso.\n\n## Actas Verificables\nCada `[hh:mm:ss]` del acta enlaza con su línea de la transcripción y con el audio, así que cualquier afirmación se comprueba en segundos antes de compartirla. Copiar para compartir quita la transcripción, las marcas de tiempo y las notas privadas, y conserva las tablas al pegar en el correo.\n\n## Historial en la Barra de Menús\nUna app de SwiftUI guarda cada reunión por meses, con una búsqueda sobre asuntos, actas y transcripciones, reproductor de audio y edición del Markdown con guardado automático. Es una capa fina: cada clic ejecuta la CLI `acta`.\n\n## Instalación en un Paso\nUn instalador comprueba macOS y las herramientas, instala lo que falta con Homebrew, compila los grabadores, descarga los modelos de Whisper y, si quieres, firma la app con un certificado local.",
@@ -112,15 +108,10 @@ export const projects: Project[] = [
       es: "Lo que empezó como el dashboard de mi cartera es hoy un centro de mando del mercado en tiempo real: índices globales, amplitud del S&P 500, rotación sectorial de ~436 empresas, macro y valoración de un vistazo, sin login. Rastrea las mejores oportunidades con un ranking GARP semanal, señales técnicas, el smart money de los 13F y mercados de predicción, y sigue tu cartera de acciones y ETFs al detalle: CAGR, Sharpe, drawdown, rayos X de ETFs y solapamientos.",
       en: "What began as my portfolio dashboard is now a real-time market command centre: global indices, S&P 500 breadth, sector rotation across ~436 companies, macro and valuation at a glance, no login. It tracks the best opportunities with a weekly GARP ranking, technical signals, 13F smart money and prediction markets, and follows your stock and ETF portfolio in depth: CAGR, Sharpe, drawdown, ETF X-ray and overlap."
     },
-    features: [
-      { es: "Mercado en Tiempo Real", en: "Real-Time Market" },
-      { es: "Ranking GARP y Señales", en: "GARP Ranking & Signals" },
-      { es: "Smart Money 13F", en: "13F Smart Money" },
-      { es: "Cartera y Rayos X de ETFs", en: "Portfolio & ETF X-Ray" }
-    ],
     techStack: ["Next.js 16", "React 19", "Firebase", "TanStack Query", "Zustand", "Lightweight Charts", "Yahoo Finance", "SEC EDGAR"],
     status: 'live',
     links: {},
+    cover: "projects/invirtiendo-site-promo.webp",
     caseStudy: {
       longDescription: {
         es: "invirtiendo nació como el dashboard de mi cartera y ha crecido hasta convertirse en un monitor completo del mercado: qué se mueve, por qué y dónde están las mejores oportunidades, junto a un seguimiento a fondo de una cartera de acciones o ETFs.\n\n## El Mercado de un Vistazo\nÍndices globales, amplitud del S&P 500, rotación sectorial, macroeconomía y valoración en una sola pantalla y sin login. El mapa sectorial cubre 19 industrias y ~436 empresas cotizadas en EE. UU. con valoración Fair PE relativa, y cada empresa tiene su ficha con DCF interactivo y tesis de inversión.\n\n## Rastreo de Oportunidades\nRanking GARP cuantitativo recalculado cada semana (crecimiento, valoración, calidad y momentum), señales técnicas de compra (golden cross, ruptura de 52 semanas, pullback, recuperación de RSI, MACD alcista), movimientos de los superinversores en sus 13F, probabilidades de los mercados de predicción y una agenda de Fed, BCE, macro y resultados.\n\n## Tu Cartera al Detalle\nImporta tu CSV y obtén CAGR, volatilidad, Sharpe y máximo drawdown, rayos X de ETFs con detección de solapamientos, exposición a divisas, correlaciones, alertas de precio y tax-loss harvesting, con exportación a PDF y Excel.\n\n## Ingeniería\n85 módulos de feature con la misma estructura (tipos, servicios, hooks y componentes), pipelines de datos nocturnos y semanales que alimentan Firestore y un quality gate con type-check, lint, tests, escaneo de secretos y presupuestos de rendimiento en Playwright.",
@@ -168,15 +159,10 @@ export const projects: Project[] = [
       es: "Un briefing diario que llega por email cada mañana a las 09:00 con todo lo que importa antes de que abra Wall Street: índices de Europa, EE. UU. y Asia, sectores y los mejores y peores del S&P 500, movimientos tras resultados, la agenda macro y alertas fuera de umbral. Claude rastrea las noticias de las empresas de mi cartera, resume los correos de las últimas 24 horas y condensa la actualidad económica, tecnológica y geopolítica, todo en un email HTML oscuro cuidado al detalle para Gmail.",
       en: "A daily briefing that lands by email every morning at 09:00 with everything that matters before Wall Street opens: European, US and Asian indices, S&P 500 sectors and top and bottom movers, post-earnings moves, the macro calendar and out-of-range alerts. Claude tracks news on the companies in my portfolio, summarises the last 24 hours of email and condenses the economic, tech and geopolitical news, all in a dark HTML email crafted down to the detail for Gmail."
     },
-    features: [
-      { es: "Cada Mañana a las 09:00", en: "Every Morning at 09:00" },
-      { es: "Noticias de Mi Cartera con IA", en: "AI News on My Portfolio" },
-      { es: "Correo de 24 h Resumido", en: "24 h of Email Summarised" },
-      { es: "Mercados, Macro y Alertas", en: "Markets, Macro & Alerts" }
-    ],
     techStack: ["Python", "Claude Code", "Yahoo Finance", "Nasdaq", "ForexFactory", "Firestore", "Gmail", "cron"],
     status: 'live',
     links: {},
+    cover: "projects/briefing-mundial-promo.webp",
     caseStudy: {
       longDescription: {
         es: "Briefing Mundial es el email que abro cada mañana: un job desatendido en un VPS que a las 09:00 reúne mercados, noticias, macro, mi cartera y mi correo, y me lo entrega como un informe oscuro, por secciones y legible de un vistazo en el móvil.\n\n## El Mundo en una Pantalla\nÍndices de Europa, EE. UU. y Asia con su bandera, futuros, VIX, EUR/USD, dólar, bitcoin, oro, plata, petróleo y los bonos de EE. UU. a 2 y 10 años, el sentimiento de Fear & Greed y AAII, los sectores del S&P 500 y los cinco mejores y peores de sus 503 empresas. Las alertas saltan cuando algo se sale de su umbral y un resumen ejecutivo lo condensa todo en tres líneas.\n\n## Resultados y Agenda\nMovimientos tras resultados en el S&P 500 y el Nasdaq-100 con el BPA frente a la estimación, el after-hours y una línea que explica el porqué, junto a una agenda de datos macro y resultados de las empresas que sigo.\n\n## Mi Cartera y Mi Correo\n«Tu cartera hoy» calcula el movimiento de la sesión ponderado por posición y su impacto en euros a partir de mis operaciones en Firestore. Claude filtra por relevancia las noticias de cada empresa que tengo o sigo, y resume por categorías los correos de las últimas 24 horas sin marcar ninguno como leído.\n\n## Ingeniería\nPython con solo la biblioteca estándar, resúmenes de Claude por lotes y cacheados por URL, con alternativa sin IA cuando algo falla. El email es HTML con tablas, compatible con Gmail: tema oscuro, tarjetas por sección, dos columnas que se apilan en el móvil y versión de texto, cubierto por más de 240 tests.",
@@ -219,15 +205,10 @@ export const projects: Project[] = [
       es: "Plataforma de análisis técnico de acciones cotizadas con agentes IA: uno rastrea en tiempo real las noticias de cualquier ticker y otro lee gráficos de velas para detectar patrones, soportes y resistencias. Eliges el proveedor con tu propia API key. Proyecto presentado en la primera edición de AI Expert de DevExpert a finales de 2025.",
       en: "Technical analysis platform for listed stocks with AI agents: one tracks real-time news for any ticker and the other reads candlestick charts to spot patterns, support and resistance. You pick the provider with your own API key. Project presented in the first edition of DevExpert's AI Expert course in late 2025."
     },
-    features: [
-      { es: "Noticias IA en Tiempo Real", en: "Real-time News AI" },
-      { es: "Análisis de Gráficos", en: "Chart Analysis" },
-      { es: "Detección de Patrones", en: "Pattern Detection" },
-      { es: "4 Proveedores IA (BYOK)", en: "4 AI Providers (BYOK)" }
-    ],
     techStack: ["Next.js", "React 19", "TypeScript", "Gemini", "Perplexity", "Claude", "OpenAI"],
     status: 'live',
     links: { github: "https://github.com/AlvaroQ/chart-analyzer-and-stock-news", demo: "https://chart-analyzer-and-stock-news.vercel.app/", course: "https://devexpert.io/cursos/expert/ai/proyectos#projectia" },
+    cover: "projects/chart-analyzer-promo.webp",
     caseStudy: {
       longDescription: {
         es: "Como inversor activo, necesitaba una herramienta que combinara análisis técnico con contexto de noticias en tiempo real. Este proyecto orquesta dos agentes IA, y cada usuario elige qué modelo potencia cada uno con su propia clave.\n\nProyecto presentado en la primera edición de AI Expert de DevExpert a finales de 2025: [Curso AI Expert · DevExpert](https://devexpert.io/cursos/expert/ai/proyectos#projectia).",
@@ -258,15 +239,10 @@ export const projects: Project[] = [
       es: "App Kotlin Multiplatform (Android + iOS) que combina un quiz de razas de perros con reconocimiento de raza por IA on-device en Android usando un modelo TFLite. Apunta la cámara a un perro y obtén la raza identificada en milisegundos, 100% offline.",
       en: "Kotlin Multiplatform app (Android + iOS) that combines a dog breed quiz with on-device AI breed recognition on Android using a TFLite model. Point the camera at a dog and get the breed identified in milliseconds, 100% offline."
     },
-    features: [
-      { es: "TFLite On-Device", en: "On-Device TFLite" },
-      { es: "120 Razas Reconocibles", en: "120 Recognizable Breeds" },
-      { es: "4 Modos de Juego", en: "4 Game Modes" },
-      { es: "200+ Razas Catalogadas", en: "200+ Breed Catalogue" }
-    ],
     techStack: ["Kotlin Multiplatform", "Compose Multiplatform", "TensorFlow Lite", "MobileNet V2", "CameraX", "Koin", "SQLDelight", "Firebase"],
     status: 'live',
     links: { github: "https://github.com/AlvaroQ/AdivinaRaza", demo: "https://play.google.com/store/apps/details?id=com.alvaroquintana.adivinaperro" },
+    cover: "projects/adivina-perro-promo.webp",
     caseStudy: {
       longDescription: {
         es: "App KMP para Android y iOS que combina un juego de razas de perros con reconocimiento por IA en el dispositivo, sin servidor y sin coste por petición.\n\n## Edge AI: Reconocimiento de Razas\nUn modelo MobileNet V2 optimizado y compilado a TensorFlow Lite ejecuta inferencia 100% on-device. La cámara captura la foto vía CameraX, la imagen se escala a 224×224 y se normaliza a [0, 1], el intérprete TFLite clasifica entre 120 razas y se muestran las top 5 predicciones con porcentaje de confianza. Tap en cualquier resultado abre la ficha completa de la raza.\n\n## Catálogo y Gameplay\n200+ razas con info detallada (origen, temperamento, tamaño, pelaje, ejercicio, cuidados, entrenabilidad, ladrido, datos curiosos), clasificación FCI, guías de nutrición e higiene, enfermedades comunes y nombres alternativos. Cuatro modos de juego: quiz clásico de raza, comparativa de peso/altura, adivinar por descripción y trivia FCI. Sistema de vidas, progresión por etapas y tracking de rachas.\n\n## Arquitectura Multiplataforma\nClean Architecture en 4 módulos KMP: `app` (Compose Multiplatform + plataformas), `usecases` (Pure Kotlin), `data` (repos + SQLDelight + mappers) y `core` (entidades). El interfaz `BreedClassifier` vive en `commonMain`; Android aporta la implementación TFLite, dejando el ViewModel agnóstico de plataforma y listo para una futura implementación iOS.\n\n## Decisiones de Diseño\nSQLDelight como source of truth y Firebase como semilla: una sincronización inicial alimenta SQLite y todas las queries posteriores son locales. MVVM con StateFlow granular en lugar de MVI (los formularios son pequeños y ortogonales). Koin sobre Hilt por compatibilidad KMP nativa sin kapt/ksp.",
@@ -300,12 +276,6 @@ export const projects: Project[] = [
       es: "Chatbot inteligente que responde preguntas sobre mi trayectoria profesional, habilidades técnicas y proyectos. Usa arquitectura RAG con embeddings vectoriales para ofrecer respuestas precisas y contextuales a reclutadores y empresas.",
       en: "Smart chatbot that answers questions about my career, technical skills and projects. Uses RAG architecture with vector embeddings to provide accurate, contextual responses to recruiters and companies."
     },
-    features: [
-      { es: "Arquitectura RAG", en: "RAG Architecture" },
-      { es: "Embeddings Vectoriales", en: "Vector Embeddings" },
-      { es: "100% Serverless", en: "100% Serverless" },
-      { es: "Respuestas Contextuales", en: "Contextual Answers" }
-    ],
     techStack: ["Cloudflare Workers", "Vectorize", "Mistral Small 3.1", "EmbeddingGemma"],
     status: 'live',
     links: {},
@@ -337,14 +307,9 @@ export const projects: Project[] = [
       es: "Librería Kotlin Multiplatform que lee por NFC el chip de pasaportes y DNI electrónicos (ICAO 9303) en Android e iOS, y informa por separado de qué pudo verificar del documento: lo que no se comprobó nunca aparece como aprobado.",
       en: "A Kotlin Multiplatform library that reads the chip of electronic passports and ID cards (ICAO 9303) over NFC on Android and iOS, and reports separately what it could verify about the document: what was not checked is never shown as passed."
     },
-    features: [
-      { es: "Android e iOS, una API", en: "Android and iOS, One API" },
-      { es: "Cuatro Comprobaciones Separadas", en: "Four Separate Checks" },
-      { es: "Privado por Defecto", en: "Private by Default" },
-      { es: "Dos Motores: gmrtd y JMRTD", en: "Two Engines: gmrtd and JMRTD" }
-    ],
     techStack: ["Kotlin Multiplatform", "Swift", "Go", "Compose Multiplatform", "NFC", "ICAO 9303"],
     links: { github: "https://github.com/AlvaroQ/nfc-document-reader" },
+    cover: "projects/nfc-document-reader-card.webp",
     caseStudy: {
       longDescription: {
         es: "nfc-document-reader abre el chip de un documento de viaje con la clave impresa en su zona MRZ (o con el CAN de seis dígitos), lee los datos y la foto, y devuelve un resultado por cada comprobación en lugar de un único «válido».\n\n## Resultados Honestos\nCuatro comprobaciones independientes: `dataGroupHashes` (cada fichero leído coincide con el hash del objeto de seguridad), `sodSignature` (ese objeto está firmado por el certificado que lleva), `trustChain` (el certificado lo emitió un ancla de confianza que aporta la app) y `chipAuthenticity` (el chip guarda la clave privada del documento: no es una copia). Una comprobación que no pudo ejecutarse es `NOT_AVAILABLE`, nunca `PASSED`, e `isAuthentic()` solo es `true` cuando pasan las cuatro.\n\n## Dos Motores, una API\nEl mismo modelo Kotlin en Android e iOS, con una capa Swift encima. Debajo eliges motor: gmrtd (Go, Android e iOS, MIT) o JMRTD (Java, solo Android, LGPL); el código de la app no cambia. El transporte es IsoDep en Android y Core NFC en iOS.\n\n## Privado por Defecto\nNada se registra, guarda ni envía. Un toque es un intento y una clave rechazada no se vuelve a presentar, para no bloquear el chip. Solo cruzan la radio los grupos de datos pedidos, más DG14 y DG15.\n\n## Probado contra un Chip Hostil\nUn chip simulado con criptografía real cubre lo que un pasaporte real no puede: resultados parciales, firmas rotas o chips clonados. La app de demostración en Compose Multiplatform escanea la MRZ con la cámara y enseña cada comprobación con su protocolo.",
@@ -384,12 +349,6 @@ export const projects: Project[] = [
       es: "App Kotlin Multiplatform que escanea y gestiona boletos de lotería española usando OCR con IA.",
       en: "Kotlin Multiplatform app that scans and manages Spanish lottery tickets using AI-powered OCR."
     },
-    features: [
-      { es: "Multi-Lotería", en: "Multi-Lottery Support" },
-      { es: "OCR Offline", en: "Offline OCR" },
-      { es: "Puntuación de Confianza", en: "Confidence Scoring" },
-      { es: "Almacenamiento Local", en: "Local Storage" }
-    ],
     techStack: ["Kotlin", "Compose MP", "PaddleOCR", "ONNX", "SQLDelight"],
     links: { github: "https://github.com/AlvaroQ/lotto-scan" },
     caseStudy: {

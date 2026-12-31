@@ -1,6 +1,6 @@
 // Pure image-sizing math (no astro:assets), unit-tested by scripts/images.test.mjs.
 
-/** Sources at least this tall relative to their width are always shown whole. */
+/** Sources at least this tall relative to their width are shown whole. */
 export const PORTRAIT_RATIO = 0.85;
 
 export interface Dimensions {
@@ -8,48 +8,24 @@ export interface Dimensions {
   height: number;
 }
 
-export interface Slot {
-  /** Rendered CSS width and height of the media box. */
-  w: number;
-  h: number;
-  dpr: number;
-}
-
-/** A 16:10 media box per breakpoint: slots (lg, md, mobile), lg width in px, md width expression. */
-export interface MediaLayout {
-  slots: Slot[];
-  lg: number;
-  md: string;
-}
-
 export type Fit = 'cover' | 'contain';
 
-/**
- * 'cover' only when the source fills every slot without upscaling; otherwise the image is
- * shown whole ('contain') and its render size is capped at natural ÷ 2 CSS px.
- */
-export function fitFor(meta: Dimensions, slots: Slot[]): Fit {
-  if (meta.height >= meta.width * PORTRAIT_RATIO) return 'contain';
-  const fits = slots.every((s) => Math.max((s.w * s.dpr) / meta.width, (s.h * s.dpr) / meta.height) <= 1);
-  return fits ? 'cover' : 'contain';
+/** Screenshots of a phone or a narrow window are shown whole; everything else fills its box. */
+export function fitFor(meta: Dimensions): Fit {
+  return meta.height >= meta.width * PORTRAIT_RATIO ? 'contain' : 'cover';
 }
 
-/**
- * `sizes` for a media box. With w-descriptors the painted (intrinsic) width is the `sizes` value,
- * so capping it at half the source keeps a contained image ≤ 1x on 2x screens without any inline
- * style.
- */
-export function sizesFor(meta: Dimensions, layout: MediaLayout, fit: Fit): { sizes: string } {
-  if (fit === 'cover') {
-    // A source wider than 16:10 is painted wider than its box (cropped at the sides).
-    const k = Math.max(1, meta.width / meta.height / (16 / 10)).toFixed(3);
-    return {
-      sizes: `(min-width: 1024px) ${Math.round(layout.lg * Number(k))}px, (min-width: 768px) calc(${layout.md} * ${k}), calc((100vw - 48px) * ${k})`,
-    };
-  }
-  // Shown whole on the plate, never larger than half the source (≤ 1x on 2x screens).
-  const [lg, md, sm] = layout.slots.map((s) => Math.round(Math.min(s.w, (s.h * meta.width) / meta.height, meta.width / 2)));
-  return { sizes: `(min-width: 1024px) ${lg}px, (min-width: 768px) ${md}px, ${sm}px` };
+/** Widths (CSS lengths) at which a 16:10 picture is painted, from 1024 px and below. */
+export interface CoverBox {
+  wide: string;
+  narrow: string;
+}
+
+/** `sizes` of a cover: a picture with another ratio is painted wider or narrower than a 16:10 one. */
+export function coverSizes(meta: Dimensions, box: CoverBox): string {
+  const k = meta.width / meta.height / (16 / 10);
+  const painted = (width: string) => (Math.abs(k - 1) < 0.01 ? width : `calc(${width} * ${k.toFixed(3)})`);
+  return `(min-width: 1024px) ${painted(box.wide)}, ${painted(box.narrow)}`;
 }
 
 export interface ThumbLayout {
