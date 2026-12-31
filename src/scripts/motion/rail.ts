@@ -1,12 +1,15 @@
 // The living ruler: its ticks travel with the page and the section titles fly letter by letter from
 // the waiting stack to the ruler and on to the dock. The links are the real navigation; the letters
 // (.flight) only decorate them, and the link boxes follow the letters.
+import { setStyle } from './dom.ts';
 import { clamp, damp, ease, lerp } from './math.ts';
 import { dockPose, linkStates, nameDock, REST_SIZE, RIDE_SIZE, ridePose, stagger, tickStep, type Pose } from './rail-path.ts';
 import { coarse, wake, type Frame } from './stage.ts';
 
 interface Letter {
+  /** Moves; `glyph` is painted. Firefox drops a text gradient from an element that is translated itself. */
   el: HTMLElement;
+  glyph: HTMLElement;
   /** Distance from the start of the title, in em. */
   offset: number;
   ride: number;
@@ -48,11 +51,6 @@ const approach = (from: number, to: number, share: number) => {
 /** Small titles are centred in their row, like the static links they replace. */
 const centred = (rowY: number, size: number) => rowY + Math.max(0, ROW - size) / 2;
 
-/** Writes a style only when it changes: most letters stand still in most frames. */
-function setStyle(el: HTMLElement, name: 'transform' | 'opacity' | 'width' | 'height' | 'fontSize', value: string) {
-  if (el.style[name] !== value) el.style[name] = value;
-}
-
 export function createRail(root: HTMLElement) {
   const canvas = root.querySelector('canvas');
   const context = canvas?.getContext('2d');
@@ -67,10 +65,12 @@ export function createRail(root: HTMLElement) {
     if (!section) return [];
     const letters = [...(link.textContent ?? '').trim()].map((char): Letter => {
       const el = document.createElement('b');
-      el.textContent = char;
+      const glyph = document.createElement('span');
+      glyph.textContent = char;
       if (i === 0) el.className = 'name';
+      el.append(glyph);
       flight.append(el);
-      return { el, offset: 0, ride: 0, dock: 0, size: 0, raster: 0, home: { x: 0, y: 0 } };
+      return { el, glyph, offset: 0, ride: 0, dock: 0, size: 0, raster: 0, home: { x: 0, y: 0 } };
     });
     return [{ link, section, letters, isName: i === 0, width: 0, top: 0, dock: 0, active: 0, highlighted: false }];
   });
@@ -153,14 +153,14 @@ export function createRail(root: HTMLElement) {
       return i < name.children.length - 1 && last ? [...rects, new DOMRect(last.right, last.top, 0, last.height)] : rects;
     });
     const em = (px: number) => `${px / nameSize}em`;
-    title.letters.forEach(({ el, home }, j) => {
-      const glyph = glyphs[j];
-      if (!glyph) return;
-      home.x = glyph.left;
-      home.y = glyph.top + scroll + (glyph.height - nameSize) / 2;
-      el.style.backgroundSize = `${em(box.width)} ${em(box.height)}`;
+    title.letters.forEach(({ glyph, home }, j) => {
+      const at = glyphs[j];
+      if (!at) return;
+      home.x = at.left;
+      home.y = at.top + scroll + (at.height - nameSize) / 2;
+      glyph.style.backgroundSize = `${em(box.width)} ${em(box.height)}`;
       // The 0.2em is the padding that keeps the accent and the tail inside the painted box
-      el.style.backgroundPosition = `${em(box.left - glyph.left)} ${em(box.top + scroll - home.y + 0.2 * nameSize)}`;
+      glyph.style.backgroundPosition = `${em(box.left - at.left)} ${em(box.top + scroll - home.y + 0.2 * nameSize)}`;
     });
   }
 

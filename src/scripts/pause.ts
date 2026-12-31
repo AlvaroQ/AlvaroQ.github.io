@@ -31,6 +31,7 @@ export function onPauseChange(fn: (paused: boolean) => void) {
 }
 
 function render() {
+  document.documentElement.toggleAttribute('data-paused', paused);
   if (!button) return;
   // Not `hidden`: its UA display:none would reflow the row when the button appears.
   button.dataset.usable = String(!reduced.matches);

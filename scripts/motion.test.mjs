@@ -1,6 +1,7 @@
-// Pure geometry of the living ruler (src/scripts/motion/rail-path.ts).
+// Pure geometry of the motion engine: the living ruler and the crop of the covers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fitOf } from '../src/scripts/motion/math.ts';
 import { dockPose, linkStates, ridePose, stagger, tickStep } from '../src/scripts/motion/rail-path.ts';
 
 const WAIT = { x: 1200, y: 700 };
@@ -52,4 +53,14 @@ test('paused motion: a title is either waiting or docked, never in between', () 
     assert.equal(ride, dock);
     assert.ok(dock === 0 || dock === 1);
   }
+});
+
+test('covers: the shader crops like object-fit, so the image never jumps when the ink ends', () => {
+  // cover: the visible part of the picture, never more than all of it
+  assert.deepEqual(fitOf(1, 2, 'cover'), [0.5, 1]);
+  assert.deepEqual(fitOf(2, 1, 'cover'), [1, 0.5]);
+  assert.deepEqual(fitOf(1.6, 1.6, 'cover'), [1, 1]);
+  // contain: the whole picture and the empty margins around it
+  assert.deepEqual(fitOf(2, 1, 'contain'), [2, 1]);
+  assert.deepEqual(fitOf(1, 2, 'contain'), [1, 2]);
 });

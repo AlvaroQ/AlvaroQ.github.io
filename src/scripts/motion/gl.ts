@@ -85,9 +85,9 @@ export const band = (gl: WebGL2RenderingContext, n: number) =>
 export const points = (gl: WebGL2RenderingContext, data: number[]) => mesh(gl, new Float32Array(data), 4, gl.POINTS);
 
 /** Uploads an image the page already loaded: the CSP rules out fetch() and blob: URLs. */
-export async function texture(gl: WebGL2RenderingContext, image: HTMLImageElement, options?: ImageBitmapOptions) {
+export async function texture(gl: WebGL2RenderingContext, image: HTMLImageElement) {
   await image.decode();
-  const bitmap = await createImageBitmap(image, options);
+  const bitmap = await createImageBitmap(image, { premultiplyAlpha: 'premultiply' });
   const id = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, id);
